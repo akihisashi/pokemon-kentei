@@ -37,6 +37,11 @@
   <div class="card"><table><thead><tr><th>日時</th><th>名前</th><th>階級</th><th>点数</th><th>間違えた問題</th></tr></thead><tbody id="resultRows"></tbody></table></div>
   <h2>問題別の間違い数（多い順）</h2>
   <div class="card"><table><thead><tr><th>問題ID</th><th>間違い</th></tr></thead><tbody id="wrongRows"></tbody></table></div>
+  <h2>問題バンク一覧（チェック用）</h2>
+  <div class="card">
+    <div id="qTabs" style="margin-bottom:10px;"></div>
+    <div id="qList"></div>
+  </div>
   <h2>掲示板の投稿（新しい順）</h2>
   <div class="card"><table><thead><tr><th>日時</th><th>名前</th><th>内容</th><th>状態</th><th>操作</th></tr></thead><tbody id="postRows"></tbody></table></div>
 </div>
@@ -83,12 +88,39 @@ async function loadAll(){
     '<button class="danger" data-act="delete" data-id="' + p.id + '">削除</button></td></tr>'
   ).join("") || '<tr><td colspan="5">投稿がありません</td></tr>';
 }
+const RANK_DEFS = [
+  {file:"monster", name:"モンスターボール級"},
+  {file:"super", name:"スーパーボール級"},
+  {file:"hyper", name:"ハイパーボール級"},
+  {file:"master", name:"マスターボール級"},
+  {file:"champion", name:"チャンピオン級"}
+];
+const FIELD_JA = {speed:"素早さ", dmg:"ダメージ計算", ability:"特性", build:"育成・配分"};
+async function loadQuestions(rankIdx){
+  document.querySelectorAll("[data-qtab]").forEach(b => b.className = parseInt(b.dataset.qtab,10) === rankIdx ? "" : "sub");
+  const bank = await fetch("/questions/" + RANK_DEFS[rankIdx].file + ".json").then(r => r.json());
+  $("qList").innerHTML = bank.map(q =>
+    '<div style="border-bottom:2px solid #d7e9fa;padding:10px 0;">' +
+    '<div style="font-weight:900;">' + esc(q.id) + ' <span class="muted">' + esc(FIELD_JA[q.field] || q.field) + '</span></div>' +
+    '<div style="font-weight:700;margin-top:4px;">' + esc(q.q) + '</div>' +
+    '<div class="muted" style="white-space:pre-wrap;">' + esc(q.cond || "") + '</div>' +
+    '<div style="margin-top:4px;">' + q.choices.map((c, i) => (i === q.answer ? '<span style="font-weight:900;color:#1d9e57;">◎ ' + esc(c) + '</span>' : '<span>・' + esc(c) + '</span>')).join("　") + '</div>' +
+    '<div style="font-size:12.5px;margin-top:4px;">解説：' + esc(q.explain || "") + '</div>' +
+    '</div>'
+  ).join("");
+}
+$("qTabs").innerHTML = RANK_DEFS.map((r, i) => '<button type="button" data-qtab="' + i + '"' + (i ? ' class="sub"' : '') + '>' + r.name + '</button>').join(" ");
+document.addEventListener("click", ev => {
+  const t = ev.target.closest ? ev.target.closest("[data-qtab]") : null;
+  if (t) loadQuestions(parseInt(t.dataset.qtab, 10));
+});
 $("btnLogin").addEventListener("click", async () => {
   KEY = $("keyInput").value.trim();
   try {
     await loadAll();
     $("loginBox").style.display = "none";
     $("main").style.display = "block";
+    loadQuestions(0);
   } catch(e) {
     $("loginMsg").textContent = "キーが違うか、読み込みに失敗しました。";
   }
