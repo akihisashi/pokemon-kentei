@@ -116,14 +116,16 @@ button.rank-btn:disabled{background:#b9c6d4;box-shadow:0 4px 0 #93a5ba;cursor:no
 <p style="font-size:12.5px;color:#3c5a80;font-weight:600;margin-top:4px;text-align:left;">受けた人の感想がここに載ります。挑戦者名を入れて、感想や意気込みを書いてみよう。</p>
 <textarea id="fbTextHome" rows="3" maxlength="300" placeholder="例：ダメ計が全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
 <button class="btn btn-ghost" id="btnFeedbackHome" type="button" style="margin-top:8px;">掲示板に書く</button>
+<p id="fbNameErrorHome" style="display:none;color:#e63a50;font-weight:800;font-size:13.5px;margin-top:6px;text-align:left;">挑戦者名を入力してください</p>
 <p id="fbThanksHome" style="display:none;color:#1d9e57;font-weight:800;margin-top:8px;">掲示板に掲載されました。</p>
 <p style="font-size:11.5px;color:#7d8fa8;font-weight:600;margin-top:6px;">誹謗中傷など不適切な投稿は削除します。</p>
 <div id="boardListHome" style="margin-top:14px;text-align:left;"></div>
 </div>
 <div class="card">
 <p class="intro-text">合格すると、次の階級に挑戦できるようになります。</p>
-<label class="name-label" for="playerName">挑戦者名</label>
+<label class="name-label" for="playerName">挑戦者名（必須入力）</label>
 <input type="text" id="playerName" maxlength="16" placeholder="例：マサラタウンのサトシ">
+<p id="nameError" style="display:none;color:#e63a50;font-weight:800;font-size:13.5px;margin-top:6px;text-align:left;">挑戦者名を入力してください</p>
 </div>
 <div id="rankList"></div>
 </section>
@@ -264,7 +266,7 @@ function renderHome(){
 }
 function startExam(r){
   playerName = $("playerName").value.trim();
-  if (!playerName){ $("playerName").style.borderColor = "#e63a50"; $("playerName").focus(); window.scrollTo({top:0, behavior:"smooth"}); return; }
+  if (!playerName){ $("playerName").style.borderColor = "#e63a50"; $("nameError").style.display = "block"; return; }
   currentRank = r;
   idx = 0; score = 0;
   FIELDS.forEach(f => fieldScore[f] = {ok:0, total:0});
@@ -447,7 +449,7 @@ $("btnFeedbackHome").addEventListener("click", () => {
   const t = $("fbTextHome").value.trim();
   if (!t) { $("fbTextHome").focus(); return; }
   const nm = $("playerName").value.trim();
-  if (!nm) { $("playerName").style.borderColor = "#e63a50"; $("playerName").focus(); window.scrollTo({top:0, behavior:"smooth"}); return; }
+  if (!nm) { $("playerName").style.borderColor = "#e63a50"; $("fbNameErrorHome").style.display = "block"; $("nameError").style.display = "block"; return; }
   const entry = {name: nm, rankName: "", score: null, feedback: t, at: new Date().toISOString()};
   postData("/api/feedback", entry);
   const save = loadSave();
@@ -457,6 +459,7 @@ $("btnFeedbackHome").addEventListener("click", () => {
   $("fbThanksHome").style.display = "block";
   loadBoard();
 });
+$("playerName").addEventListener("input", () => { $("nameError").style.display = "none"; $("fbNameErrorHome").style.display = "none"; $("playerName").style.borderColor = ""; });
 document.addEventListener("click", (ev) => {
   const b = ev.target.closest ? ev.target.closest("[data-like]") : null;
   if (!b) return;
