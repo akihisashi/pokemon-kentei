@@ -57,7 +57,7 @@ async function loadAll(){
     fetch("/api/admin?type=results&key=" + encodeURIComponent(KEY)).then(r => r.json()),
     fetch("/api/admin?key=" + encodeURIComponent(KEY)).then(r => r.json())
   ]);
-  if (!rj.ok && !pj.ok) throw new Error("auth");
+  if (!Array.isArray(rj.results) && !Array.isArray(pj.posts)) throw new Error("auth");
   const results = rj.results || [];
   const byRank = {};
   let pass = 0, sum = 0;
