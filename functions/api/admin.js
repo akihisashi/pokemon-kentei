@@ -24,7 +24,28 @@ export async function onRequestPost(context) {
   try {
     const data = await context.request.json();
     if (!authed(context, data.key)) return json({ ok: false, error: "unauthorized" }, 401);
-    if (!context.env.KENTEI_KV || !data.id) return json({ ok: false }, 400);
+    if (!context.env.KENTEI_KV) return json({ ok: false }, 400);
+
+    if (data.action === "add") {
+      const feedback = String(data.feedback || "").slice(0, 300);
+      if (!feedback) return json({ ok: false, error: "feedback required" }, 400);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const entry = {
+        id: id,
+        name: String(data.name || "挑戦者").slice(0, 24),
+        rankName: String(data.rankName || "").slice(0, 20),
+        score: typeof data.score === "number" ? data.score : null,
+        feedback: feedback,
+        at: data.at || new Date().toISOString(),
+        status: "approved",
+        featured: data.featured !== false,
+        likes: 0
+      };
+      await context.env.KENTEI_KV.put("feedback:" + id, JSON.stringify(entry));
+      return json({ ok: true, id: id });
+    }
+
+    if (!data.id) return json({ ok: false }, 400);
     const key = "feedback:" + String(data.id);
     if (data.action === "delete") {
       await context.env.KENTEI_KV.delete(key);
@@ -35,6 +56,8 @@ export async function onRequestPost(context) {
     const e = JSON.parse(v);
     if (data.action === "approve") e.status = "approved";
     if (data.action === "unapprove") e.status = "pending";
+    if (data.action === "feature") { e.featured = true; e.status = "approved"; }
+    if (data.action === "unfeature") e.featured = false;
     await context.env.KENTEI_KV.put(key, JSON.stringify(e));
     return json({ ok: true });
   } catch (e) {

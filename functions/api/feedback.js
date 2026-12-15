@@ -15,12 +15,12 @@ export async function onRequestPost(context) {
         score: typeof data.score === "number" ? data.score : null,
         feedback: data.feedback.slice(0, 300),
         at: data.at || new Date().toISOString(),
-        status: "pending",
+        status: "approved",
         likes: 0
       };
       await context.env.KENTEI_KV.put("feedback:" + id, JSON.stringify(entry));
     }
-    return json({ ok: true, pending: true });
+    return json({ ok: true });
   } catch (e) {
     return json({ ok: false }, 400);
   }

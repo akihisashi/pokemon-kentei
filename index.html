@@ -116,7 +116,7 @@ button.rank-btn:disabled{background:#b9c6d4;box-shadow:0 4px 0 #93a5ba;cursor:no
 <p style="font-size:12.5px;color:#3c5a80;font-weight:600;margin-top:4px;text-align:left;">受けた人の感想がここに載ります。挑戦者名を入れて、感想や意気込みを書いてみよう。</p>
 <textarea id="fbTextHome" rows="3" maxlength="300" placeholder="例：ダメ計が全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
 <button class="btn btn-ghost" id="btnFeedbackHome" type="button" style="margin-top:8px;">掲示板に書く</button>
-<p id="fbThanksHome" style="display:none;color:#1d9e57;font-weight:800;margin-top:8px;">投稿を受け付けました。</p>
+<div id="fbThanksHome" style="display:none;margin-top:8px;"><p style="color:#1d9e57;font-weight:800;">掲示板に掲載されました。</p><button type="button" class="btn btn-ghost" style="margin-top:6px;" onclick="openBoard()">掲示板を見る</button></div>
 <p style="font-size:11.5px;color:#7d8fa8;font-weight:600;margin-top:6px;">誹謗中傷など不適切な投稿は削除します。</p>
 <div id="boardListHome" style="margin-top:14px;text-align:left;"></div>
 </div>
@@ -158,7 +158,7 @@ button.rank-btn:disabled{background:#b9c6d4;box-shadow:0 4px 0 #93a5ba;cursor:no
 <p style="font-size:12.5px;color:#3c5a80;font-weight:600;margin-top:4px;">受けた感想を書くと、この掲示板に載ります。</p>
 <textarea id="fbText" rows="3" maxlength="300" placeholder="例：ダメ計が全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
 <button class="btn btn-ghost" id="btnFeedback" type="button" style="margin-top:8px;">掲示板に書く</button>
-<p id="fbThanks" style="display:none;color:#1d9e57;font-weight:800;margin-top:8px;">投稿を受け付けました。</p>
+<div id="fbThanks" style="display:none;margin-top:8px;"><p style="color:#1d9e57;font-weight:800;">掲示板に掲載されました。</p><button type="button" class="btn btn-ghost" style="margin-top:6px;" onclick="openBoard()">掲示板を見る</button></div>
 <p style="font-size:11.5px;color:#7d8fa8;font-weight:600;margin-top:6px;">誹謗中傷など不適切な投稿は削除します。</p>
 <div id="boardList" style="margin-top:14px;"></div>
 </div>
@@ -401,15 +401,15 @@ function boardCard(x){
     + '<p style="font-size:14px;line-height:1.7;margin-top:4px;">' + escapeHtml(x.feedback || "") + '</p>'
     + '<button type="button" data-like="' + x.id + '" style="margin-top:6px;background:' + (liked ? "#ffe9a8" : "#fff") + ';border:2px solid #f0b90b;color:#8a6d1a;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 12px;cursor:pointer;">👍 いいね <span data-like-count="' + x.id + '">' + (x.likes || 0) + '</span></button></div>';
 }
-function boardHtml(posts){
+function boardHtml(posts, emptyMsg){
   if (!posts || !posts.length)
-    return '<p style="color:#7d8fa8;font-weight:700;font-size:13.5px;">まだ感想がありません。最初の感想を書いてみよう！</p>';
+    return '<p style="color:#7d8fa8;font-weight:700;font-size:13.5px;">' + (emptyMsg || 'まだ感想がありません。最初の感想を書いてみよう！') + '</p>';
   return posts.map(boardCard).join("");
 }
 function renderBoard(posts){
   window._boardPosts = posts || [];
-  const top3 = (posts || []).slice(0, 3);
-  const h = boardHtml(top3) + ((posts && posts.length) ? '<button type="button" class="btn btn-ghost board-more" style="margin-top:2px;">もっと見る（みんなの掲示板）</button>' : '');
+  const top3 = (posts || []).filter(function(p){ return p.featured; }).slice(0, 3);
+  const h = boardHtml(top3, 'おすすめの感想を準備中です。') + ((posts && posts.length) ? '<button type="button" class="btn btn-ghost board-more" style="margin-top:2px;">もっと見る（みんなの掲示板）</button>' : '');
   ["boardList", "boardListHome"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = h; });
   const full = document.getElementById("boardListFull");
   if (full) full.innerHTML = boardHtml(posts);
