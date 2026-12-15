@@ -90,10 +90,17 @@ button.rank-btn:disabled{background:#b9c6d4;box-shadow:0 4px 0 #93a5ba;cursor:no
 .f-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px;text-align:left;}
 .f-name{flex:0 0 108px;text-align:center;background:#2a75bb;color:#fff;font-weight:900;font-size:13px;border-radius:8px;padding:5px 0;white-space:nowrap;line-height:1.4;}
 .f-desc{font-size:13.5px;line-height:1.65;font-weight:600;color:#333;padding-top:2px;}
+.test-banner{background:#e63a50;color:#fff;font-weight:900;text-align:center;padding:9px 10px;border-radius:12px;margin-top:12px;font-size:14px;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.18);}
+body.in-quiz header{padding:4px 0 0;}
+body.in-quiz header .sub,body.in-quiz header .meta{display:none;}
+body.in-quiz header .badge{font-size:11px;padding:3px 10px;}
+body.in-quiz h1{font-size:21px;margin:2px 0 0;}
+.explain{scroll-margin-top:10px;}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div id="testBanner" class="test-banner hidden">テストモード：結果は送信・保存されません</div>
 <header>
 <span class="badge">非公式ファン検定 ・ 試作版</span>
 
@@ -146,6 +153,7 @@ button.rank-btn:disabled{background:#b9c6d4;box-shadow:0 4px 0 #93a5ba;cursor:no
 <p id="qExplainText"></p>
 <button class="btn" id="btnNext">次の問題へ</button>
 </div>
+<button class="btn btn-ghost" id="btnAbort" type="button" style="margin-top:14px;">中断してトップへ</button>
 </section>
 <section id="screen-result" class="card hidden">
 
@@ -232,6 +240,7 @@ let currentRank = 0;
 let currentScreen = "home";
 let finished = false;
 const STATE_KEY = "pk_state_v1";
+const TEST_MODE = new URLSearchParams(location.search).get("test") === "1";
 function saveState(){
   try {
     sessionStorage.setItem(STATE_KEY, JSON.stringify({
@@ -247,6 +256,7 @@ function loadSessionState(){
 function pageUrl(){ return location.pathname + location.search + location.hash; }
 function showScreen(name, push){
   ["home","quiz","result","board"].forEach(n => { $("screen-" + n).classList.toggle("hidden", n !== name); });
+  document.body.classList.toggle("in-quiz", name === "quiz");
   currentScreen = name;
   if (push){ try { history.pushState({screen: name}, "", pageUrl()); } catch(e){} }
   saveState();
@@ -324,6 +334,23 @@ async function startExam(r){
   showScreen("quiz", true);
   showQuestion();
 }
+function condIsDuplicate(qText, cond){
+  if (!cond || !cond.trim()) return true;
+  const q = qText || "";
+  const nums = s => (String(s).match(/\d+(?:\.\d+)?/g) || []);
+  if (nums(cond).some(n => !q.includes(n))) return false;
+  const flat = s => String(s).replace(/[\s　]/g, "");
+  const qFlat = flat(q);
+  const LABELS = ["特性", "技", "持ち物", "相手", "自分"];
+  const tokens = [];
+  cond.split(/\n/).forEach(line => {
+    flat(line).split(/[・：:／\/（）()「」。、？?！!＝=＋+とにをはがのへやもでしてます]+/)
+      .filter(t => t.length >= 2 && !LABELS.includes(t))
+      .forEach(t => tokens.push(t));
+  });
+  if (!tokens.length) return true;
+  return tokens.every(t => qFlat.includes(t));
+}
 function showQuestion(){
   const q = EXAM[idx];
   $("qCount").textContent = "第" + (idx+1) + "問 / " + EXAM.length;
@@ -332,6 +359,7 @@ function showQuestion(){
   $("qField").textContent = q.field;
   $("qText").textContent = q.q;
   $("qCond").textContent = q.cond;
+  $("qCond").style.display = condIsDuplicate(q.q, q.cond) ? "none" : "";
   $("qExplain").classList.remove("explain-show");
   const box = $("qChoices"); box.innerHTML = "";
   q.choices.forEach((c, i) => {
@@ -359,20 +387,28 @@ function answer(i){
   $("qExplainText").textContent = q.explain;
   $("qExplain").classList.add("explain-show");
   saveState();
+  setTimeout(() => { const ex = $("qExplain"); if (ex) ex.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
 }
 $("btnNext").addEventListener("click", () => {
   idx++;
-  if (idx < EXAM.length){ showQuestion(); saveState(); } else showResult();
+  if (idx < EXAM.length){ showQuestion(); saveState(); window.scrollTo({top:0, behavior:"smooth"}); } else showResult();
+});
+$("btnAbort").addEventListener("click", () => {
+  EXAM = []; answerLog = []; idx = 0; correctCount = 0; finished = false;
+  showScreen("home", true);
+  renderHome();
 });
 function showResult(){
   finished = true;
   score = Math.round(100 * correctCount / EXAM.length);
-  const sv = loadSave();
-  sv.best = sv.best || {};
-  if (sv.best[currentRank] == null || score > sv.best[currentRank]) sv.best[currentRank] = score;
-  if (score >= 80){ sv.passed = sv.passed || []; if (!sv.passed.includes(currentRank)) sv.passed.push(currentRank); }
-  storeSave(sv);
-  postData("/api/result", {name: playerName, rank: currentRank, grade: RANKS[currentRank].name, score: score, correct: correctCount, total: EXAM.length, fields: fieldScore, answers: answerLog, at: new Date().toISOString()});
+  if (!TEST_MODE){
+    const sv = loadSave();
+    sv.best = sv.best || {};
+    if (sv.best[currentRank] == null || score > sv.best[currentRank]) sv.best[currentRank] = score;
+    if (score >= 80){ sv.passed = sv.passed || []; if (!sv.passed.includes(currentRank)) sv.passed.push(currentRank); }
+    storeSave(sv);
+    postData("/api/result", {name: playerName, rank: currentRank, grade: RANKS[currentRank].name, score: score, correct: correctCount, total: EXAM.length, fields: fieldScore, answers: answerLog, at: new Date().toISOString()});
+  }
   showScreen("result", true);
   renderResult();
 }
@@ -437,6 +473,7 @@ $("btnShare").addEventListener("click", () => {
 $("btnRetry").addEventListener("click", () => startExam(currentRank));
 $("btnNextRank").addEventListener("click", () => { startExam(currentRank + 1); });
 function postData(path, data){
+  if (TEST_MODE) return;
   try {
     fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)}).catch(() => {});
   } catch(e){}
@@ -531,6 +568,7 @@ $("btnHome").addEventListener("click", () => {
   renderHome();
 });
 (function init(){
+  if (TEST_MODE) $("testBanner").classList.remove("hidden");
   renderHome();
   let restored = "home";
   const saved = loadSessionState();
