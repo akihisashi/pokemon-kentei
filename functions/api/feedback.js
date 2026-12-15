@@ -10,7 +10,7 @@ export async function onRequestPost(context) {
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       const entry = {
         id: id,
-        name: String(data.name || "挑戦者").slice(0, 24),
+        name: String(data.name || "トレーナー").slice(0, 24),
         rankName: String(data.rankName || "").slice(0, 20),
         score: typeof data.score === "number" ? data.score : null,
         feedback: data.feedback.slice(0, 300),
