@@ -128,6 +128,11 @@ button.rank-btn:disabled{background:#b9c6d4;box-shadow:0 4px 0 #93a5ba;cursor:no
 <p id="nameError" style="display:none;color:#e63a50;font-weight:800;font-size:13.5px;margin-top:6px;text-align:left;">トレーナー名を入力してください</p>
 </div>
 <div id="rankList"></div>
+<div class="card" style="text-align:center;">
+<p style="font-weight:900;color:#17407c;font-size:17px;">この検定を作っているチャンネル</p>
+<p style="font-size:13.5px;color:#3c5a80;font-weight:600;margin-top:6px;line-height:1.8;">YouTube「ポケモン対戦攻略」では、間違えた分野の解説動画や、環境の対策動画を毎日投稿しています。検定で見つけた弱点は、動画でそのまま復習できます。</p>
+<a class="btn" href="https://www.youtube.com/channel/UCK2aqmhowlJUBo6uCK3cLUA" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;text-decoration:none;">YouTubeチャンネルを見る</a>
+</div>
 </section>
 <section id="screen-quiz" class="card hidden">
 <div class="progress-row"><span id="qCount">第1問 / 10</span><span id="qScore">0点</span></div>
@@ -176,53 +181,41 @@ button.rank-btn:disabled{background:#b9c6d4;box-shadow:0 4px 0 #93a5ba;cursor:no
 </div>
 
 <script>
-const QUESTIONS = [
-{field:"素早さ", q:"最速型同士の対決。先に動くのはどっち？",
-cond:"ラティオス：おくびょう／素早さSP32 → 実数値178\nマスカーニャ：ようき／素早さSP32 → 実数値はこちらで考える",
-choices:["ラティオス","マスカーニャ","同速（ランダム）"], answer:1,
-explain:"正解はマスカーニャ。実数値は178対192で、マスカーニャが14速い。種族値でも110対130と差があり、最速型同士なら素直にマスカーニャが上。"},
-{field:"素早さ", q:"種族値では大きく負けているのに、道具で逆転する対決。先に動くのは？",
-cond:"イダイトウ：種族値78／こだわりスカーフ持ち（素早さ1.5倍）→ 実数値195\nエースバーン：種族値119／最速型 → 実数値188",
-choices:["エースバーン","イダイトウ","同速（ランダム）"], answer:1,
-explain:"正解はイダイトウ。種族値は78対119と41も差があるのに、スカーフの1.5倍で195対188と逆転する。「種族値が低い＝遅い」で判断すると外す典型パターン。"},
-{field:"素早さ", q:"無振りが主流の2匹の対決。先に動くのは？",
-cond:"アシレーヌ：ひかえめ／素早さSP0 → 実数値はこちらで考える\nアーマーガア：わんぱく／素早さSP0 → 実数値はこちらで考える",
-choices:["アシレーヌ","アーマーガア","同速（ランダム）"], answer:1,
-explain:"正解はアーマーガア。実数値は80対87。両方とも素早さに振らない型が主流なので、結局は種族値60対67の勝負になり、アーマーガアが上。"},
-{field:"ダメ計", q:"特攻ぶっぱアシレーヌの「うたかたのアリア」。防御振りカバルドンは耐える？落ちる？",
-cond:"アシレーヌ：ひかえめ／特攻SP32（特攻195）\nカバルドン：HP215／特防94（防御振り）／持ち物オボンのみ（回復は含まない）\nダメージ：99.5〜117.2%",
-choices:["確定で耐える","ほぼ落ちる（落ちる確率93.8%）","半分も削れない"], answer:1,
-explain:"正解は「ほぼ落ちる」。最低乱数（99.5%）のときだけ残りHP1で耐える、15/16通りの93.8%で落ちるライン。99.5%を「100%」と丸めると意味が変わる、際どい問題。"},
-{field:"ダメ計", q:"同じ一撃、今度はテンプレ配分のカバルドン。結果は？",
-cond:"アシレーヌ：ひかえめ／特攻SP32（特攻195）\nカバルドン：HP215／特防124（テンプレ配分）\nダメージ：75.8〜89.3%",
-choices:["確定1発で落ちる","どの乱数でも耐える","乱数次第で五分五分"], answer:1,
-explain:"正解は「どの乱数でも耐える」。最大でも89.3%までしか入らず、残りHPは23〜52（10.7〜24.2%）。第4問と比べると、特防94→124の差が結果を分けている。"},
-{field:"ダメ計", q:"特防ぶっぱのカバルドン。ただしアシレーヌは特性「げきりゅう」発動中（技の威力1.5倍）。結果は？",
-cond:"アシレーヌ：ひかえめ／特攻SP32／げきりゅうで「うたかたのアリア」の威力90→135\nカバルドン：HP215／特防136（特防ぶっぱ）\nダメージ：102.8〜120.9%",
-choices:["特防ぶっぱなので耐える","乱数次第","確定1発で落ちる"], answer:2,
-explain:"正解は「確定1発」。特防を136まで上げても、げきりゅうの1.5倍が上回って最低でも102.8%入る。ちなみに発動なし（威力90）だと68.4〜80.9%で耐えていた。"},
-{field:"特性", q:"特性「かげふみ」のメガゲンガーがいる。アシレーヌは「クイックターン」で交代できる？",
-cond:"かげふみ：相手は交代できない（通常ルール）\nクイックターン：攻撃してから交代する技",
-choices:["交代できない","交代できる","相手がゴーストタイプのときだけ交代できる"], answer:1,
-explain:"正解は「交代できる」。チャンピオンズの仕様では、クイックターン等の交代技は交代封じ（トラップ）状態でも交代できることが明記されている。本家との違いに気づきにくいポイント。"},
-{field:"特性", q:"ボーマンダの特性「いかく」。特性「ミラーアーマー」のアーマーガアに通る？",
-cond:"いかく：登場時に相手の攻撃を1段階下げる\nミラーアーマー：自分の能力を下げる効果を跳ね返す",
-choices:["通る（アーマーガアの攻撃が下がる）","通らない（ボーマンダの攻撃が下がる）","両方とも下がる"], answer:1,
-explain:"正解は「通らない」。ミラーアーマーがいかくを跳ね返し、下がるのはボーマンダ自身の攻撃。アーマーガアの特性はプレッシャーが約半数、ミラーアーマーも半数近くいるので見落としがち。"},
-{field:"特性", q:"メガギャラドスの「じしん」。特性「ふゆう」のラティオスに当たる？",
-cond:"メガギャラドスの特性：かたやぶり（相手の特性の一部を無視して技を出せる）\nラティオス：ふゆう（地面技を無効化）",
-choices:["当たらない（ふゆうで無効）","当たる（かたやぶりが貫通）","半分だけ当たる"], answer:1,
-explain:"正解は「当たる」。かたやぶりはふゆうを貫通する。通常ギャラドスはいかくなので、メガシンカで特性が変わることを見落とすと、ラティオスを地面技の受け先に出してしまう。"},
-{field:"育成・配分", q:"ガブリアスの素早さ。種族値102にSP32を振り、性格補正なし。Lv50での実数値は？",
-cond:"チャンピオンズの計算式（Lv50）：実数値 ＝ 種族値 ＋ 20 ＋ SP\nSPは合計66まで／1ステータス最大32、1SP＝実数値+1",
-choices:["134","144","154"], answer:2,
-explain:"正解は154。102＋20＋32＝154。本家と違い、チャンピオンズは「1SP＝+1」と単純で、合計66・最大32が配分の上限。これが分かると実数値が全部読めるようになる。"}
+const FIELD_JA = {speed:"素早さ", dmg:"ダメ計", ability:"特性", build:"育成・配分"};
+const RANK_FILES = ["monster","super","hyper","master","champion"];
+const QUOTAS = [
+  {speed:3, dmg:3, ability:2, build:2},
+  {speed:5, dmg:5, ability:5, build:5},
+  {speed:8, dmg:8, ability:7, build:7},
+  {speed:10, dmg:10, ability:10, build:10},
+  {speed:13, dmg:12, ability:13, build:12}
 ];
+let EXAM = [];
+let correctCount = 0;
+let answerLog = [];
+const BANK_CACHE = {};
+async function loadBank(r){
+  if (BANK_CACHE[r]) return BANK_CACHE[r];
+  const res = await fetch("/questions/" + RANK_FILES[r] + ".json");
+  if (!res.ok) throw new Error("bank load failed");
+  const bank = await res.json();
+  BANK_CACHE[r] = bank;
+  return bank;
+}
+function drawExam(bank, quota){
+  const picked = [];
+  Object.keys(quota).forEach(code => {
+    const pool = bank.filter(q => q.field === code).slice();
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    pool.slice(0, quota[code]).forEach(q => picked.push({id:q.id, field:FIELD_JA[q.field], q:q.q, cond:q.cond, choices:q.choices, answer:q.answer, explain:q.explain}));
+  });
+  for (let i = picked.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = picked[i]; picked[i] = picked[j]; picked[j] = t; }
+  return picked;
+}
 
 const FIELDS = ["素早さ","ダメ計","特性","育成・配分"];
 let idx = 0, score = 0, fieldScore = {}, playerName = "";
 FIELDS.forEach(f => fieldScore[f] = {ok:0, total:0});
-QUESTIONS.forEach(q => fieldScore[q.field].total++);
 const $ = id => document.getElementById(id);
 const RANKS = [
   {name:"モンスターボール級", q:10, time:"約4分"},
@@ -249,14 +242,12 @@ function renderHome(){
   RANKS.forEach((r, i) => {
     const unlocked = i === 0 || passed.includes(i - 1);
     const isPassed = passed.includes(i);
-    const hasQ = i === 0;
     let status, cls, btn;
     if (isPassed){ status = "合格済み" + (best[i] != null ? "（ベスト " + best[i] + "点）" : ""); cls = "st-pass"; }
     else if (!unlocked){ status = "\u{1F512} " + RANKS[i-1].name + "に合格すると挑戦できます"; cls = "st-lock"; }
     else if (best[i] != null){ status = "ベスト " + best[i] + "点 ・ あと少しで合格"; cls = "st-open"; }
     else { status = "挑戦できます"; cls = "st-open"; }
     if (!unlocked) btn = '<button class="btn rank-btn" type="button" disabled>まだ挑戦できません</button>';
-    else if (!hasQ) btn = '<button class="btn rank-btn" type="button" disabled>問題を準備中です</button>';
     else btn = '<button class="btn rank-btn" type="button" data-rank="' + i + '">' + (isPassed ? "もう一度受ける" : "この階級を受ける") + '</button>';
     out += '<div class="rank-card"><div class="rank-head"><span class="ball ball-' + i + '"></span><div><div class="rank-name">' + r.name + '</div><div class="rank-meta">全' + r.q + '問 ・ 目安 ' + r.time + ' ・ 合格は80点以上</div></div></div><div class="rank-status ' + cls + '">' + status + '</div>' + btn + '</div>';
   });
@@ -264,24 +255,29 @@ function renderHome(){
   loadBoard();
   document.querySelectorAll("[data-rank]").forEach(b => b.addEventListener("click", () => startExam(parseInt(b.dataset.rank, 10))));
 }
-function startExam(r){
+async function startExam(r){
   playerName = $("playerName").value.trim();
   if (!playerName){ $("playerName").style.borderColor = "#e63a50"; $("nameError").style.display = "block"; return; }
   currentRank = r;
-  idx = 0; score = 0;
+  let bank;
+  try { bank = await loadBank(r); }
+  catch(e){ alert("問題の読み込みに失敗しました。通信環境を確認して、もう一度お試しください。"); return; }
+  EXAM = drawExam(bank, QUOTAS[r]);
+  idx = 0; score = 0; correctCount = 0; answerLog = [];
   FIELDS.forEach(f => fieldScore[f] = {ok:0, total:0});
-  QUESTIONS.forEach(q => fieldScore[q.field].total++);
+  EXAM.forEach(q => fieldScore[q.field].total++);
   $("screen-home").classList.add("hidden");
   $("screen-result").classList.add("hidden");
   $("screen-board").classList.add("hidden");
   $("screen-quiz").classList.remove("hidden");
+  window.scrollTo({top:0});
   showQuestion();
 }
 function showQuestion(){
-  const q = QUESTIONS[idx];
-  $("qCount").textContent = "第" + (idx+1) + "問 / " + QUESTIONS.length;
-  $("qScore").textContent = score + "点";
-  $("qBar").style.width = ((idx+1)/QUESTIONS.length*100) + "%";
+  const q = EXAM[idx];
+  $("qCount").textContent = "第" + (idx+1) + "問 / " + EXAM.length;
+  $("qScore").textContent = correctCount + "問正解";
+  $("qBar").style.width = ((idx+1)/EXAM.length*100) + "%";
   $("qField").textContent = q.field;
   $("qText").textContent = q.q;
   $("qCond").textContent = q.cond;
@@ -293,10 +289,10 @@ function showQuestion(){
     b.addEventListener("click", () => answer(i));
     box.appendChild(b);
   });
-  $("btnNext").textContent = (idx === QUESTIONS.length-1) ? "結果を見る" : "次の問題へ";
+  $("btnNext").textContent = (idx === EXAM.length-1) ? "結果を見る" : "次の問題へ";
 }
 function answer(i){
-  const q = QUESTIONS[idx];
+  const q = EXAM[idx];
   const buttons = document.querySelectorAll(".choice");
   buttons.forEach((b, j) => {
     b.disabled = true;
@@ -304,8 +300,9 @@ function answer(i){
     else if (j === i) b.classList.add("choice-wrong");
   });
   const correct = (i === q.answer);
-  if (correct){ score += 10; fieldScore[q.field].ok++; }
-  $("qScore").textContent = score + "点";
+  if (correct){ correctCount++; fieldScore[q.field].ok++; }
+  answerLog.push({id: q.id, ok: correct});
+  $("qScore").textContent = correctCount + "問正解";
   $("qVerdict").textContent = correct ? "正解！" : "不正解…";
   $("qVerdict").style.color = correct ? "#1faf62" : "#e63a50";
   $("qExplainText").textContent = q.explain;
@@ -313,13 +310,14 @@ function answer(i){
 }
 $("btnNext").addEventListener("click", () => {
   idx++;
-  if (idx < QUESTIONS.length) showQuestion(); else showResult();
+  if (idx < EXAM.length) showQuestion(); else showResult();
 });
 function showResult(){
   $("screen-quiz").classList.add("hidden");
   $("screen-result").classList.remove("hidden");
+  score = Math.round(100 * correctCount / EXAM.length);
   $("rScore").textContent = score;
-  $("rPass").textContent = QUESTIONS.length + "問中 " + (score/10) + "問正解" + (score >= 80 ? " ・ 合格！" : " ・ 合格ラインは80点");
+  $("rPass").textContent = EXAM.length + "問中 " + correctCount + "問正解" + (score >= 80 ? " ・ 合格！" : " ・ 合格ラインは80点");
     const diag = $("rDiag"); diag.innerHTML = "";
   let weakest = null, weakestRate = 2;
   FIELDS.forEach(f => {
@@ -342,7 +340,7 @@ function showResult(){
   $("btnNextRank").classList.toggle("hidden", !passed || currentRank >= RANKS.length - 1);
   if (passed && currentRank < RANKS.length - 1)
     $("btnNextRank").textContent = "次の階級（" + RANKS[currentRank+1].name + "）を受験する";
-  postData("/api/result", {rank: currentRank, score: score, fields: fieldScore, at: new Date().toISOString()});
+  postData("/api/result", {name: playerName, rank: currentRank, grade: RANKS[currentRank].name, score: score, correct: correctCount, total: EXAM.length, fields: fieldScore, answers: answerLog, at: new Date().toISOString()});
   loadBoard();
   $("btnDownload").classList.remove("hidden");
   $("btnShare").classList.remove("hidden");
@@ -381,10 +379,7 @@ $("btnShare").addEventListener("click", () => {
   window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank");
 });
 $("btnRetry").addEventListener("click", () => startExam(currentRank));
-$("btnNextRank").addEventListener("click", () => {
-  if (currentRank + 1 === 0) startExam(0);
-  else { $("screen-result").classList.add("hidden"); $("screen-home").classList.remove("hidden"); renderHome(); }
-});
+$("btnNextRank").addEventListener("click", () => { startExam(currentRank + 1); });
 function postData(path, data){
   try {
     fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)}).catch(() => {});

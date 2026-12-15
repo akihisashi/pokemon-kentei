@@ -8,6 +8,18 @@ function authed(context, key) {
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   if (!authed(context, url.searchParams.get("key"))) return json({ ok: false, error: "unauthorized" }, 401);
+  if (url.searchParams.get("type") === "results") {
+    const results = [];
+    if (context.env.KENTEI_KV) {
+      const list = await context.env.KENTEI_KV.list({ prefix: "result:", limit: 500 });
+      for (const k of list.keys) {
+        const v = await context.env.KENTEI_KV.get(k.name);
+        if (v) { try { results.push(JSON.parse(v)); } catch (e) {} }
+      }
+      results.sort((a, b) => (b.at || "").localeCompare(a.at || ""));
+    }
+    return json({ results: results });
+  }
   const posts = [];
   if (context.env.KENTEI_KV) {
     const list = await context.env.KENTEI_KV.list({ prefix: "feedback:", limit: 500 });

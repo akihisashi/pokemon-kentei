@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理画面｜ポケモン対戦検定</title>
+<style>
+  body { font-family: sans-serif; background:#eaf6ff; color:#17315e; margin:0; padding:16px; }
+  .wrap { max-width:860px; margin:0 auto; }
+  h1 { font-size:20px; }
+  h2 { font-size:16px; margin-top:28px; border-left:6px solid #2a75bb; padding-left:8px; }
+  .card { background:#fff; border:3px solid #2a75bb; border-radius:14px; padding:14px 16px; margin-top:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { border-bottom:1px solid #d7e9fa; padding:6px 8px; text-align:left; vertical-align:top; }
+  button { background:#2a75bb; color:#fff; border:none; border-radius:8px; padding:6px 12px; font-weight:700; cursor:pointer; }
+  button.sub { background:#fff; color:#2a75bb; border:2px solid #2a75bb; }
+  button.danger { background:#e63a50; }
+  input { padding:8px; border:2px solid #bcd8f7; border-radius:8px; font-size:14px; }
+  .muted { color:#7d8fa8; font-size:12px; font-weight:600; }
+  .stat { display:inline-block; margin-right:18px; font-weight:900; }
+  .wrong { color:#e63a50; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ポケモン対戦検定 管理画面</h1>
+<div class="card" id="loginBox">
+  <p style="font-weight:700;">管理キーを入力してください</p>
+  <input type="password" id="keyInput" size="36">
+  <button id="btnLogin" type="button">開く</button>
+  <p class="muted" id="loginMsg"></p>
+</div>
+<div id="main" style="display:none;">
+  <h2>概要</h2>
+  <div class="card" id="stats"></div>
+  <h2>受験結果（新しい順）</h2>
+  <div class="card"><table><thead><tr><th>日時</th><th>名前</th><th>階級</th><th>点数</th><th>間違えた問題</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+  <h2>問題別の間違い数（多い順）</h2>
+  <div class="card"><table><thead><tr><th>問題ID</th><th>間違い</th></tr></thead><tbody id="wrongRows"></tbody></table></div>
+  <h2>掲示板の投稿（新しい順）</h2>
+  <div class="card"><table><thead><tr><th>日時</th><th>名前</th><th>内容</th><th>状態</th><th>操作</th></tr></thead><tbody id="postRows"></tbody></table></div>
+</div>
+</div>
+<script>
+let KEY = "";
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmt(at){ const d = at ? new Date(at) : null; return d && !isNaN(d) ? (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") : ""; }
+
+async function loadAll(){
+  const [rj, pj] = await Promise.all([
+    fetch("/api/admin?type=results&key=" + encodeURIComponent(KEY)).then(r => r.json()),
+    fetch("/api/admin?key=" + encodeURIComponent(KEY)).then(r => r.json())
+  ]);
+  if (!rj.ok && !pj.ok) throw new Error("auth");
+  const results = rj.results || [];
+  const byRank = {};
+  let pass = 0, sum = 0;
+  const wrongCount = {};
+  results.forEach(r => {
+    const g = r.grade || ("rank" + r.rank);
+    byRank[g] = (byRank[g] || 0) + 1;
+    if (typeof r.score === "number"){ sum += r.score; if (r.score >= 80) pass++; }
+    (r.answers || []).forEach(a => { if (!a.ok) wrongCount[a.id] = (wrongCount[a.id] || 0) + 1; });
+  });
+  const avg = results.length ? Math.round(sum / results.length) : 0;
+  $("stats").innerHTML =
+    '<span class="stat">総受験数 ' + results.length + '</span>' +
+    '<span class="stat">平均 ' + avg + '点</span>' +
+    '<span class="stat">合格率 ' + (results.length ? Math.round(100 * pass / results.length) : 0) + '%</span><br>' +
+    Object.keys(byRank).map(g => '<span class="stat" style="font-size:13px;">' + esc(g) + '：' + byRank[g] + '人</span>').join("");
+  $("resultRows").innerHTML = results.map(r => {
+    const wrong = (r.answers || []).filter(a => !a.ok).map(a => a.id).join(", ");
+    return "<tr><td>" + fmt(r.at) + "</td><td>" + esc(r.name || "（旧データ）") + "</td><td>" + esc(r.grade || "") + "</td><td>" + (r.score != null ? r.score + "点" : "") + "</td><td class='wrong'>" + esc(wrong) + "</td></tr>";
+  }).join("") || '<tr><td colspan="5">まだデータがありません</td></tr>';
+  $("wrongRows").innerHTML = Object.entries(wrongCount).sort((a,b) => b[1]-a[1]).slice(0,30)
+    .map(([id, n]) => "<tr><td>" + esc(id) + "</td><td>" + n + "</td></tr>").join("") || '<tr><td colspan="2">まだデータがありません</td></tr>';
+  const posts = pj.posts || [];
+  $("postRows").innerHTML = posts.map(p =>
+    "<tr><td>" + fmt(p.at) + "</td><td>" + esc(p.name) + "</td><td>" + esc(p.feedback) + "</td><td>" +
+    (p.featured ? "おすすめ表示中" : (p.status === "approved" ? "掲載中" : "非表示")) + "</td><td>" +
+    '<button class="sub" data-act="feature" data-id="' + p.id + '">おすすめ切替</button> ' +
+    '<button class="danger" data-act="delete" data-id="' + p.id + '">削除</button></td></tr>'
+  ).join("") || '<tr><td colspan="5">投稿がありません</td></tr>';
+}
+$("btnLogin").addEventListener("click", async () => {
+  KEY = $("keyInput").value.trim();
+  try {
+    await loadAll();
+    $("loginBox").style.display = "none";
+    $("main").style.display = "block";
+  } catch(e) {
+    $("loginMsg").textContent = "キーが違うか、読み込みに失敗しました。";
+  }
+});
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest ? ev.target.closest("[data-act]") : null;
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "delete" && !confirm("この投稿を削除しますか？")) return;
+  const body = {key: KEY, action: act, id: id};
+  if (act === "feature") {
+    const posts = await fetch("/api/admin?key=" + encodeURIComponent(KEY)).then(r => r.json());
+    const p = (posts.posts || []).find(x => x.id === id);
+    body.action = p && p.featured ? "unfeature" : "feature";
+  }
+  await fetch("/api/admin", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  loadAll();
+});
+</script>
+</body>
+</html>
