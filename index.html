@@ -225,6 +225,57 @@ const RANKS = [
   {name:"チャンピオン級", q:50, time:"約21分"}
 ];
 let currentRank = 0;
+let currentScreen = "home";
+let finished = false;
+const STATE_KEY = "pk_state_v1";
+function saveState(){
+  try {
+    sessionStorage.setItem(STATE_KEY, JSON.stringify({
+      screen: currentScreen, playerName: playerName, currentRank: currentRank,
+      exam: EXAM, idx: idx, correctCount: correctCount,
+      answerLog: answerLog, fieldScore: fieldScore, score: score, finished: finished
+    }));
+  } catch(e){}
+}
+function loadSessionState(){
+  try { const s = sessionStorage.getItem(STATE_KEY); return s ? JSON.parse(s) : null; } catch(e){ return null; }
+}
+function pageUrl(){ return location.pathname + location.search + location.hash; }
+function showScreen(name, push){
+  ["home","quiz","result","board"].forEach(n => { $("screen-" + n).classList.toggle("hidden", n !== name); });
+  currentScreen = name;
+  if (push){ try { history.pushState({screen: name}, "", pageUrl()); } catch(e){} }
+  saveState();
+  window.scrollTo({top:0});
+}
+function restoreAnswered(){
+  const entry = answerLog[idx];
+  if (!entry || !EXAM[idx]) return;
+  const q = EXAM[idx];
+  document.querySelectorAll(".choice").forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.answer) b.classList.add("choice-correct");
+    else if (j === entry.choice) b.classList.add("choice-wrong");
+  });
+  $("qVerdict").textContent = entry.ok ? "正解！" : "不正解…";
+  $("qVerdict").style.color = entry.ok ? "#1faf62" : "#e63a50";
+  $("qExplainText").textContent = q.explain;
+  $("qExplain").classList.add("explain-show");
+}
+function restoreScreen(name){
+  if (name === "quiz" && EXAM && EXAM.length && !finished && idx < EXAM.length){
+    showScreen("quiz", false); showQuestion(); restoreAnswered();
+  } else if (name === "result" && finished && EXAM && EXAM.length){
+    showScreen("result", false); renderResult();
+  } else if (name === "board"){
+    showScreen("board", false); loadBoard();
+  } else {
+    showScreen("home", false); renderHome();
+  }
+}
+window.addEventListener("popstate", (ev) => {
+  restoreScreen((ev.state && ev.state.screen) || "home");
+});
 function loadSave(){
   if (window.hatchWidget && window.hatchWidget.getState){ const s = window.hatchWidget.getState({}); return s.pk || {}; }
   const m = document.cookie.match(/pk_save=([^;]*)/);
@@ -263,14 +314,10 @@ async function startExam(r){
   try { bank = await loadBank(r); }
   catch(e){ alert("問題の読み込みに失敗しました。通信環境を確認して、もう一度お試しください。"); return; }
   EXAM = drawExam(bank, QUOTAS[r]);
-  idx = 0; score = 0; correctCount = 0; answerLog = [];
+  idx = 0; score = 0; correctCount = 0; answerLog = []; finished = false;
   FIELDS.forEach(f => fieldScore[f] = {ok:0, total:0});
   EXAM.forEach(q => fieldScore[q.field].total++);
-  $("screen-home").classList.add("hidden");
-  $("screen-result").classList.add("hidden");
-  $("screen-board").classList.add("hidden");
-  $("screen-quiz").classList.remove("hidden");
-  window.scrollTo({top:0});
+  showScreen("quiz", true);
   showQuestion();
 }
 function showQuestion(){
@@ -301,24 +348,35 @@ function answer(i){
   });
   const correct = (i === q.answer);
   if (correct){ correctCount++; fieldScore[q.field].ok++; }
-  answerLog.push({id: q.id, ok: correct});
+  answerLog.push({id: q.id, ok: correct, choice: i});
   $("qScore").textContent = correctCount + "問正解";
   $("qVerdict").textContent = correct ? "正解！" : "不正解…";
   $("qVerdict").style.color = correct ? "#1faf62" : "#e63a50";
   $("qExplainText").textContent = q.explain;
   $("qExplain").classList.add("explain-show");
+  saveState();
 }
 $("btnNext").addEventListener("click", () => {
   idx++;
-  if (idx < EXAM.length) showQuestion(); else showResult();
+  if (idx < EXAM.length){ showQuestion(); saveState(); } else showResult();
 });
 function showResult(){
-  $("screen-quiz").classList.add("hidden");
-  $("screen-result").classList.remove("hidden");
+  finished = true;
+  score = Math.round(100 * correctCount / EXAM.length);
+  const sv = loadSave();
+  sv.best = sv.best || {};
+  if (sv.best[currentRank] == null || score > sv.best[currentRank]) sv.best[currentRank] = score;
+  if (score >= 80){ sv.passed = sv.passed || []; if (!sv.passed.includes(currentRank)) sv.passed.push(currentRank); }
+  storeSave(sv);
+  postData("/api/result", {name: playerName, rank: currentRank, grade: RANKS[currentRank].name, score: score, correct: correctCount, total: EXAM.length, fields: fieldScore, answers: answerLog, at: new Date().toISOString()});
+  showScreen("result", true);
+  renderResult();
+}
+function renderResult(){
   score = Math.round(100 * correctCount / EXAM.length);
   $("rScore").textContent = score;
   $("rPass").textContent = EXAM.length + "問中 " + correctCount + "問正解" + (score >= 80 ? " ・ 合格！" : " ・ 合格ラインは80点");
-    const diag = $("rDiag"); diag.innerHTML = "";
+  const diag = $("rDiag"); diag.innerHTML = "";
   let weakest = null, weakestRate = 2;
   FIELDS.forEach(f => {
     const d = fieldScore[f], rate = d.ok / d.total;
@@ -328,11 +386,6 @@ function showResult(){
       '<div class="bar"><i class="bar-fill" style="width:' + (rate*100) + '%"></i></div>';
     diag.appendChild(row);
   });
-  const sv = loadSave();
-  sv.best = sv.best || {};
-  if (sv.best[currentRank] == null || score > sv.best[currentRank]) sv.best[currentRank] = score;
-  if (score >= 80){ sv.passed = sv.passed || []; if (!sv.passed.includes(currentRank)) sv.passed.push(currentRank); }
-  storeSave(sv);
   $("rWeak").innerHTML = weakestRate >= 1
     ? (currentRank < RANKS.length - 1 ? "弱点なし。全分野パーフェクト。この調子で" + RANKS[currentRank+1].name + "に挑もう。" : "弱点なし。全分野パーフェクト。まさにチャンピオン級の実力。")
     : "あなたの弱点は <b>" + weakest + "</b>（" + fieldScore[weakest].ok + "/" + fieldScore[weakest].total + "問）。ここを伸ばすと一気に点が上がる。チャンネルの「" + weakest + "」系クイズ動画で復習しよう。";
@@ -340,7 +393,6 @@ function showResult(){
   $("btnNextRank").classList.toggle("hidden", !passed || currentRank >= RANKS.length - 1);
   if (passed && currentRank < RANKS.length - 1)
     $("btnNextRank").textContent = "次の階級（" + RANKS[currentRank+1].name + "）を受験する";
-  postData("/api/result", {name: playerName, rank: currentRank, grade: RANKS[currentRank].name, score: score, correct: correctCount, total: EXAM.length, fields: fieldScore, answers: answerLog, at: new Date().toISOString()});
   loadBoard();
   $("btnDownload").classList.remove("hidden");
   $("btnShare").classList.remove("hidden");
@@ -413,9 +465,7 @@ function renderBoard(posts){
   document.querySelectorAll(".board-more").forEach(b => b.addEventListener("click", openBoard));
 }
 function openBoard(){
-  ["screen-home", "screen-quiz", "screen-result"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
-  $("screen-board").classList.remove("hidden");
-  window.scrollTo({top:0, behavior:"smooth"});
+  showScreen("board", true);
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function loadBoard(){
@@ -454,7 +504,7 @@ $("btnFeedbackHome").addEventListener("click", () => {
   $("fbThanksHome").style.display = "block";
   loadBoard();
 });
-$("playerName").addEventListener("input", () => { $("nameError").style.display = "none"; $("fbNameErrorHome").style.display = "none"; $("playerName").style.borderColor = ""; });
+$("playerName").addEventListener("input", () => { $("nameError").style.display = "none"; $("fbNameErrorHome").style.display = "none"; $("playerName").style.borderColor = ""; playerName = $("playerName").value.trim(); saveState(); });
 document.addEventListener("click", (ev) => {
   const b = ev.target.closest ? ev.target.closest("[data-like]") : null;
   if (!b) return;
@@ -469,16 +519,43 @@ document.addEventListener("click", (ev) => {
   postData("/api/like", {id: id});
 });
 $("btnBoardBack").addEventListener("click", () => {
-  $("screen-board").classList.add("hidden");
-  $("screen-home").classList.remove("hidden");
+  showScreen("home", true);
   renderHome();
 });
 $("btnHome").addEventListener("click", () => {
-  $("screen-result").classList.add("hidden");
-  $("screen-home").classList.remove("hidden");
+  showScreen("home", true);
   renderHome();
 });
-renderHome();
+(function init(){
+  renderHome();
+  let restored = "home";
+  const saved = loadSessionState();
+  if (saved){
+    if (saved.playerName){ playerName = saved.playerName; $("playerName").value = saved.playerName; }
+    if (saved.exam && saved.exam.length){
+      EXAM = saved.exam;
+      idx = saved.idx || 0;
+      correctCount = saved.correctCount || 0;
+      answerLog = saved.answerLog || [];
+      currentRank = saved.currentRank || 0;
+      if (saved.fieldScore) fieldScore = saved.fieldScore;
+      if (saved.screen === "result" && saved.finished){ finished = true; score = saved.score || 0; restored = "result"; }
+      else if (saved.screen === "quiz" && !saved.finished && idx < EXAM.length) restored = "quiz";
+    }
+    if (restored === "home" && saved.screen === "board") restored = "board";
+  }
+  try { history.replaceState({screen: "home"}, "", pageUrl()); } catch(e){}
+  if (restored === "quiz"){
+    try { history.pushState({screen: "quiz"}, "", pageUrl()); } catch(e){}
+    showScreen("quiz", false); showQuestion(); restoreAnswered();
+  } else if (restored === "result"){
+    try { history.pushState({screen: "result"}, "", pageUrl()); } catch(e){}
+    showScreen("result", false); renderResult();
+  } else if (restored === "board"){
+    try { history.pushState({screen: "board"}, "", pageUrl()); } catch(e){}
+    showScreen("board", false); loadBoard();
+  }
+})();
 
 </script>
 </body>
