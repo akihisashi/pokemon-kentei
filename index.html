@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポケモン対戦検定｜ポケモン対戦攻略</title>
+<meta name="description" content="ポケモンチャンピオンズの対戦で必要な知識を測る非公式ファン検定。素早さ・ダメ計・特性・配分、全10問。">
+<style>
+:root{--card2:#eef6ff;--gold:#ffcb05;--text:#1c2f5e;--muted:#5a6f9e;--ok:#1faf62;--ng:#e63a50;--line:#bcd7f5;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{overflow-x:hidden;}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:radial-gradient(circle at 15% 20%, rgba(255,255,255,.55) 0 26px, transparent 27px),radial-gradient(circle at 85% 12%, rgba(255,255,255,.45) 0 18px, transparent 19px),radial-gradient(circle at 75% 70%, rgba(255,255,255,.35) 0 32px, transparent 33px),linear-gradient(165deg,#3ea9f5,#8fd4ff 55%,#d8f3ff);color:var(--text);min-height:100vh;}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px;}
+header{text-align:center;padding:14px 0 6px;}
+.badge{display:inline-block;background:#e63a50;color:#fff;font-weight:800;font-size:12.5px;padding:5px 14px;border-radius:999px;letter-spacing:.08em;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.18);}
+.chars{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-top:10px;}
+.chars-lucky{height:88px;width:auto;filter:drop-shadow(0 6px 8px rgba(23,74,140,.35));}
+.chars-zunda{height:100px;width:auto;filter:drop-shadow(0 6px 8px rgba(23,74,140,.35));}
+h1{font-size:clamp(25px,8.2vw,40px);white-space:nowrap;line-height:1.2;margin:10px 0 6px;color:#ffcb05;text-shadow:2px 2px 0 #2a75bb,-1.5px -1.5px 0 #2a75bb,1.5px -1.5px 0 #2a75bb,-1.5px 1.5px 0 #2a75bb,0 4px 0 rgba(42,117,187,.45);letter-spacing:.02em;}
+.accent{color:#fff;}
+.sub{color:#17407c;font-size:14.5px;line-height:1.75;font-weight:600;}
+.card{position:relative;background:#fff;border:3px solid #2a75bb;border-radius:22px;padding:22px;margin-top:18px;box-shadow:0 8px 0 rgba(42,117,187,.35),0 18px 34px rgba(23,74,140,.22);}
+.meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;}
+.meta-item{background:#fff;border:2px solid #2a75bb;border-radius:999px;padding:6px 12px;font-size:12.5px;color:#17407c;font-weight:700;}
+.name-label{display:block;font-size:13px;color:var(--muted);margin:18px 0 6px;text-align:left;font-weight:700;}
+input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:#f4faff;color:var(--text);font-size:16px;}
+.btn{display:block;width:100%;cursor:pointer;background:linear-gradient(180deg,#ffe14d,var(--gold));color:#3a2c00;font-weight:900;font-size:18px;padding:15px;border-radius:999px;margin-top:16px;letter-spacing:.04em;border:3px solid #2a75bb;box-shadow:0 5px 0 #2a75bb;}
+.btn:active{transform:scale(.99);}
+.btn-ghost{background:#fff;color:#2a75bb;font-size:15px;padding:12px;box-shadow:0 4px 0 rgba(42,117,187,.5);}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px;text-align:center;}
+.progress-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:700;}
+.bar{height:10px;background:#dbeeff;border-radius:99px;overflow:hidden;}
+.bar-fill{display:block;height:100%;background:linear-gradient(90deg,#2a75bb,#57b6ff);border-radius:99px;transition:width .35s;}
+.field-tag{display:inline-block;font-size:13px;font-weight:900;color:#3a2c00;background:var(--gold);border:2px solid #2a75bb;border-radius:999px;padding:4px 12px;margin:16px 0 8px;}
+.q-text{font-size:22px;font-weight:900;line-height:1.55;color:#17315e;}
+.cond{background:#fff8d6;border:2px dashed #e0a800;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.85;color:#4a3a00;margin-top:12px;white-space:pre-line;font-weight:600;}
+.choices{margin-top:16px;display:grid;gap:10px;}
+.choice{text-align:left;background:var(--card2);border:2.5px solid #2a75bb;color:var(--text);border-radius:14px;padding:15px;font-size:16.5px;font-weight:800;cursor:pointer;width:100%;}
+.choice:hover{background:#ffe97a;}
+.choice-correct{border-color:var(--ok)!important;background:rgba(31,175,98,.15)!important;}
+.choice-wrong{border-color:var(--ng)!important;background:rgba(230,58,80,.1)!important;}
+.explain{display:none;margin-top:16px;background:#eef6ff;border:2px solid var(--line);border-radius:12px;padding:14px;font-size:14.5px;line-height:1.85;}
+.explain-show{display:block;}
+.speaker{display:flex;align-items:center;gap:8px;font-weight:900;color:#2a75bb;margin-bottom:6px;font-size:14px;}
+.speaker-img{height:44px;width:auto;}
+.verdict{font-weight:900;font-size:17px;margin-bottom:6px;}
+.score-big{text-align:center;font-size:64px;font-weight:900;color:#2a75bb;line-height:1.1;}
+.score-unit{text-align:center;color:var(--muted);font-size:14px;font-weight:700;}
+.title-box{text-align:center;margin-top:14px;background:#fff8d6;border:3px solid var(--gold);border-radius:14px;padding:14px;}
+.t-label{font-size:12px;color:var(--muted);letter-spacing:.1em;font-weight:700;}
+.t-name{font-size:27px;font-weight:900;color:#b97e00;margin-top:4px;}
+.diag{margin-top:18px;}
+.diag-row{margin-bottom:12px;}
+.d-head{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;font-weight:700;}
+.d-val{color:#2a75bb;font-weight:900;}
+.weak{background:rgba(230,58,80,.07);border:2px solid rgba(230,58,80,.4);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.85;margin-top:14px;}
+.result-canvas{width:100%;border-radius:14px;margin-top:16px;border:3px solid #2a75bb;}
+.mini-chars{display:flex;justify-content:center;gap:6px;margin-top:4px;}
+.mini-chars-img{height:64px;width:auto;}
+.peek{position:absolute;pointer-events:none;z-index:3;filter:drop-shadow(0 4px 6px rgba(23,74,140,.3));}
+.peek-lucky-tl{top:-38px;left:-12px;height:78px;width:auto;transform:rotate(-9deg);}
+.peek-zunda-br{bottom:-40px;right:-10px;height:92px;width:auto;transform:rotate(6deg);}
+.peek-zunda-tr{top:-34px;right:-8px;height:72px;width:auto;transform:rotate(7deg);}
+.peek-lucky-tr{top:-38px;right:64px;height:70px;width:auto;transform:rotate(8deg);}
+.hidden{display:none!important;}
+footer{text-align:center;color:#17407c;font-size:9.5px;line-height:1.7;margin-top:36px;font-weight:600;opacity:.75;}
+.intro-text{font-size:14.5px;line-height:1.9;}
+
+.rank-card{background:#fff;border:3px solid #bcd8f7;border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 0 rgba(31,111,183,.18);text-align:left;}
+.rank-head{display:flex;align-items:center;gap:12px;min-width:0;}
+.rank-head > div{min-width:0;}
+.ball{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:3px solid #263238;}
+.ball-0{background:linear-gradient(to bottom,#e63a50 0 44%,#263238 44% 56%,#fff 56% 100%);}
+.ball-1{background:linear-gradient(to bottom,#2b6fd4 0 44%,#263238 44% 56%,#fff 56% 100%);}
+.ball-2{background:linear-gradient(to bottom,#f5c81e 0 44%,#263238 44% 56%,#fff 56% 100%);}
+.ball-3{background:linear-gradient(to bottom,#8e44ad 0 44%,#263238 44% 56%,#fff 56% 100%);}
+.ball-4{background:linear-gradient(to bottom,#d4a017 0 44%,#263238 44% 56%,#ffe98a 56% 100%);border-color:#8a6d1a;}
+.rank-name{font-size:clamp(16px,5.2vw,24px);font-weight:900;color:#17407c;line-height:1.2;white-space:nowrap;}
+.rank-meta{font-size:12px;color:#3c5a80;font-weight:700;margin-top:2px;line-height:1.5;}
+.rank-status{font-size:13.5px;font-weight:800;margin:10px 0 8px;}
+.st-pass{color:#1d9e57;}
+.st-open{color:#1f6fb7;}
+.st-lock{color:#7d8fa8;}
+.rank-btn{width:100%;font-size:17px;padding:11px;margin-top:0;}
+button.rank-btn:disabled{background:#b9c6d4;box-shadow:0 4px 0 #93a5ba;cursor:not-allowed;}
+
+.why{background:#fffbe8;border:3px solid #f0b90b;}
+.why-title{font-size:clamp(19px,5.6vw,26px);font-weight:900;color:#b97e00;text-align:center;line-height:1.3;}
+.why-body{font-size:14.5px;line-height:1.85;font-weight:600;color:#4a3a08;margin-top:10px;}
+.f-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px;text-align:left;}
+.f-name{flex:0 0 108px;text-align:center;background:#2a75bb;color:#fff;font-weight:900;font-size:13px;border-radius:8px;padding:5px 0;white-space:nowrap;line-height:1.4;}
+.f-desc{font-size:13.5px;line-height:1.65;font-weight:600;color:#333;padding-top:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="badge">非公式ファン検定 ・ 試作版</span>
+
+<h1>ポケモン対戦検定</h1>
+<p class="sub">『ポケモンチャンピオンズ』のシングル対戦における検定です。<br>分かってるつもり、それ本当ですか？</p>
+<div class="meta"><span class="meta-item">全5階級</span><span class="meta-item">登録不要・無料</span><span class="meta-item">シーズンM-9対応</span></div>
+</header>
+<section id="screen-home">
+<div class="card why">
+<p class="why-title">ポケモン対戦は、知識ゲー。</p>
+<p class="why-body">どっちが速いか。どの技で倒せるか。相手がどんな育て方をしているか。今どういうポケモンが環境で流行っているのか。その前提知識があるかどうかで、バトルの勝ち負けは大きく変わります。この検定で身につくのは、レーティング上位を目指すなら必ず必要になる知識だと思っています。クイズで楽しく、でも本気で強くなれる検定をご用意しました。</p>
+<p style="font-weight:900;color:#b97e00;font-size:15px;margin-top:16px;">出題分野は、この4つ。</p>
+<div class="f-row"><span class="f-name">素早さ</span><p class="f-desc">わずか1の差で、先に動けるかどうかが決まる。対戦の流れを左右する、いちばんシビアな数字です。</p></div>
+<div class="f-row"><span class="f-name">ダメージ計算</span><p class="f-desc">倒せるか・耐えるかをつかめていると、読み合いや交代の場面で一歩踏み込んだ選択ができます。</p></div>
+<div class="f-row"><span class="f-name">特性</span><p class="f-desc">対戦のルールそのもの。仕組みを知っているかどうかが、そのまま勝敗に直結します。</p></div>
+<div class="f-row"><span class="f-name">育成・配分</span><p class="f-desc">流行りの型とステータスの振り方を知ることで、相手の強さと動きが読めるようになります。</p></div>
+</div>
+<div class="card">
+<p style="font-weight:900;color:#17407c;font-size:17px;">みんなの掲示板</p>
+<p style="font-size:12.5px;color:#3c5a80;font-weight:600;margin-top:4px;text-align:left;">受けた人の感想がここに載ります。挑戦者名を入れて、感想や意気込みを書いてみよう。</p>
+<textarea id="fbTextHome" rows="3" maxlength="300" placeholder="例：ダメ計が全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
+<button class="btn btn-ghost" id="btnFeedbackHome" type="button" style="margin-top:8px;">掲示板に書く</button>
+<p id="fbThanksHome" style="display:none;color:#1d9e57;font-weight:800;margin-top:8px;">投稿を受け付けました。</p>
+<p style="font-size:11.5px;color:#7d8fa8;font-weight:600;margin-top:6px;">誹謗中傷など不適切な投稿は削除します。</p>
+<div id="boardListHome" style="margin-top:14px;text-align:left;"></div>
+</div>
+<div class="card">
+<p class="intro-text">合格すると、次の階級に挑戦できるようになります。</p>
+<label class="name-label" for="playerName">挑戦者名</label>
+<input type="text" id="playerName" maxlength="16" placeholder="例：マサラタウンのサトシ">
+</div>
+<div id="rankList"></div>
+</section>
+<section id="screen-quiz" class="card hidden">
+<div class="progress-row"><span id="qCount">第1問 / 10</span><span id="qScore">0点</span></div>
+<div class="bar"><i class="bar-fill" id="qBar" style="width:10%"></i></div>
+<span class="field-tag" id="qField">素早さ</span>
+<p class="q-text" id="qText"></p>
+<div class="cond" id="qCond"></div>
+<div class="choices" id="qChoices"></div>
+<div class="explain" id="qExplain">
+<p class="verdict" id="qVerdict"></p>
+<p id="qExplainText"></p>
+<button class="btn" id="btnNext">次の問題へ</button>
+</div>
+</section>
+<section id="screen-result" class="card hidden">
+
+<p class="score-unit">あなたの結果</p>
+<p class="score-big"><span id="rScore">0</span><span style="font-size:26px;">点</span></p>
+<p class="score-unit" id="rPass">10問中 0問正解</p>
+<div class="diag" id="rDiag"></div>
+<div class="weak" id="rWeak"></div>
+<canvas class="result-canvas" id="cardCanvas" width="1200" height="630"></canvas>
+<button class="btn hidden" id="btnNextRank">次の階級を受験する</button>
+<button class="btn btn-ghost" id="btnRetry">もう一度受ける</button>
+<button class="btn btn-ghost hidden" id="btnDownload">結果カードを保存する</button>
+<button class="btn btn-ghost hidden" id="btnShare">Xで結果をシェア</button>
+<button class="btn btn-ghost hidden" id="btnHome">トップに戻る</button>
+<div id="fbBox" style="margin-top:20px;text-align:left;">
+<p style="font-weight:900;color:#17407c;font-size:15px;">受験者の掲示板</p>
+<p style="font-size:12.5px;color:#3c5a80;font-weight:600;margin-top:4px;">受けた感想を書くと、この掲示板に載ります。</p>
+<textarea id="fbText" rows="3" maxlength="300" placeholder="例：ダメ計が全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
+<button class="btn btn-ghost" id="btnFeedback" type="button" style="margin-top:8px;">掲示板に書く</button>
+<p id="fbThanks" style="display:none;color:#1d9e57;font-weight:800;margin-top:8px;">投稿を受け付けました。</p>
+<p style="font-size:11.5px;color:#7d8fa8;font-weight:600;margin-top:6px;">誹謗中傷など不適切な投稿は削除します。</p>
+<div id="boardList" style="margin-top:14px;"></div>
+</div>
+<p class="note">間違えた分野の解説動画は、チャンネル「<a href="https://www.youtube.com/channel/UCK2aqmhowlJUBo6uCK3cLUA" target="_blank" rel="noopener" style="color:#1f6fb7;font-weight:900;">ポケモン対戦攻略</a>」で公開中。次は満点を狙おう。</p>
+</section>
+<section id="screen-board" class="card hidden">
+<p style="font-weight:900;color:#17407c;font-size:19px;text-align:center;">みんなの掲示板</p>
+<p style="font-size:12.5px;color:#3c5a80;font-weight:600;margin-top:8px;line-height:1.7;">誹謗中傷など、不適切な投稿は削除します。</p>
+<div id="boardListFull" style="margin-top:14px;text-align:left;"></div>
+<button class="btn btn-ghost" id="btnBoardBack" type="button">トップに戻る</button>
+</section>
+<footer><span style="white-space:nowrap;">ポケモン対戦検定は有志による非公式のファンコンテンツです。</span><br>ポケモン・ポケットモンスターは任天堂・クリーチャーズ・ゲームフリークの商標です。<br>出題データ：Pokémon Champions シーズンM-9（レギュレーションM-D）</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+{field:"素早さ", q:"最速型同士の対決。先に動くのはどっち？",
+cond:"ラティオス：おくびょう／素早さSP32 → 実数値178\nマスカーニャ：ようき／素早さSP32 → 実数値はこちらで考える",
+choices:["ラティオス","マスカーニャ","同速（ランダム）"], answer:1,
+explain:"正解はマスカーニャ。実数値は178対192で、マスカーニャが14速い。種族値でも110対130と差があり、最速型同士なら素直にマスカーニャが上。"},
+{field:"素早さ", q:"種族値では大きく負けているのに、道具で逆転する対決。先に動くのは？",
+cond:"イダイトウ：種族値78／こだわりスカーフ持ち（素早さ1.5倍）→ 実数値195\nエースバーン：種族値119／最速型 → 実数値188",
+choices:["エースバーン","イダイトウ","同速（ランダム）"], answer:1,
+explain:"正解はイダイトウ。種族値は78対119と41も差があるのに、スカーフの1.5倍で195対188と逆転する。「種族値が低い＝遅い」で判断すると外す典型パターン。"},
+{field:"素早さ", q:"無振りが主流の2匹の対決。先に動くのは？",
+cond:"アシレーヌ：ひかえめ／素早さSP0 → 実数値はこちらで考える\nアーマーガア：わんぱく／素早さSP0 → 実数値はこちらで考える",
+choices:["アシレーヌ","アーマーガア","同速（ランダム）"], answer:1,
+explain:"正解はアーマーガア。実数値は80対87。両方とも素早さに振らない型が主流なので、結局は種族値60対67の勝負になり、アーマーガアが上。"},
+{field:"ダメ計", q:"特攻ぶっぱアシレーヌの「うたかたのアリア」。防御振りカバルドンは耐える？落ちる？",
+cond:"アシレーヌ：ひかえめ／特攻SP32（特攻195）\nカバルドン：HP215／特防94（防御振り）／持ち物オボンのみ（回復は含まない）\nダメージ：99.5〜117.2%",
+choices:["確定で耐える","ほぼ落ちる（落ちる確率93.8%）","半分も削れない"], answer:1,
+explain:"正解は「ほぼ落ちる」。最低乱数（99.5%）のときだけ残りHP1で耐える、15/16通りの93.8%で落ちるライン。99.5%を「100%」と丸めると意味が変わる、際どい問題。"},
+{field:"ダメ計", q:"同じ一撃、今度はテンプレ配分のカバルドン。結果は？",
+cond:"アシレーヌ：ひかえめ／特攻SP32（特攻195）\nカバルドン：HP215／特防124（テンプレ配分）\nダメージ：75.8〜89.3%",
+choices:["確定1発で落ちる","どの乱数でも耐える","乱数次第で五分五分"], answer:1,
+explain:"正解は「どの乱数でも耐える」。最大でも89.3%までしか入らず、残りHPは23〜52（10.7〜24.2%）。第4問と比べると、特防94→124の差が結果を分けている。"},
+{field:"ダメ計", q:"特防ぶっぱのカバルドン。ただしアシレーヌは特性「げきりゅう」発動中（技の威力1.5倍）。結果は？",
+cond:"アシレーヌ：ひかえめ／特攻SP32／げきりゅうで「うたかたのアリア」の威力90→135\nカバルドン：HP215／特防136（特防ぶっぱ）\nダメージ：102.8〜120.9%",
+choices:["特防ぶっぱなので耐える","乱数次第","確定1発で落ちる"], answer:2,
+explain:"正解は「確定1発」。特防を136まで上げても、げきりゅうの1.5倍が上回って最低でも102.8%入る。ちなみに発動なし（威力90）だと68.4〜80.9%で耐えていた。"},
+{field:"特性", q:"特性「かげふみ」のメガゲンガーがいる。アシレーヌは「クイックターン」で交代できる？",
+cond:"かげふみ：相手は交代できない（通常ルール）\nクイックターン：攻撃してから交代する技",
+choices:["交代できない","交代できる","相手がゴーストタイプのときだけ交代できる"], answer:1,
+explain:"正解は「交代できる」。チャンピオンズの仕様では、クイックターン等の交代技は交代封じ（トラップ）状態でも交代できることが明記されている。本家との違いに気づきにくいポイント。"},
+{field:"特性", q:"ボーマンダの特性「いかく」。特性「ミラーアーマー」のアーマーガアに通る？",
+cond:"いかく：登場時に相手の攻撃を1段階下げる\nミラーアーマー：自分の能力を下げる効果を跳ね返す",
+choices:["通る（アーマーガアの攻撃が下がる）","通らない（ボーマンダの攻撃が下がる）","両方とも下がる"], answer:1,
+explain:"正解は「通らない」。ミラーアーマーがいかくを跳ね返し、下がるのはボーマンダ自身の攻撃。アーマーガアの特性はプレッシャーが約半数、ミラーアーマーも半数近くいるので見落としがち。"},
+{field:"特性", q:"メガギャラドスの「じしん」。特性「ふゆう」のラティオスに当たる？",
+cond:"メガギャラドスの特性：かたやぶり（相手の特性の一部を無視して技を出せる）\nラティオス：ふゆう（地面技を無効化）",
+choices:["当たらない（ふゆうで無効）","当たる（かたやぶりが貫通）","半分だけ当たる"], answer:1,
+explain:"正解は「当たる」。かたやぶりはふゆうを貫通する。通常ギャラドスはいかくなので、メガシンカで特性が変わることを見落とすと、ラティオスを地面技の受け先に出してしまう。"},
+{field:"育成・配分", q:"ガブリアスの素早さ。種族値102にSP32を振り、性格補正なし。Lv50での実数値は？",
+cond:"チャンピオンズの計算式（Lv50）：実数値 ＝ 種族値 ＋ 20 ＋ SP\nSPは合計66まで／1ステータス最大32、1SP＝実数値+1",
+choices:["134","144","154"], answer:2,
+explain:"正解は154。102＋20＋32＝154。本家と違い、チャンピオンズは「1SP＝+1」と単純で、合計66・最大32が配分の上限。これが分かると実数値が全部読めるようになる。"}
+];
+
+const FIELDS = ["素早さ","ダメ計","特性","育成・配分"];
+let idx = 0, score = 0, fieldScore = {}, playerName = "";
+FIELDS.forEach(f => fieldScore[f] = {ok:0, total:0});
+QUESTIONS.forEach(q => fieldScore[q.field].total++);
+const $ = id => document.getElementById(id);
+const RANKS = [
+  {name:"モンスターボール級", q:10, time:"約4分"},
+  {name:"スーパーボール級", q:20, time:"約8分"},
+  {name:"ハイパーボール級", q:30, time:"約13分"},
+  {name:"マスターボール級", q:40, time:"約17分"},
+  {name:"チャンピオン級", q:50, time:"約21分"}
+];
+let currentRank = 0;
+function loadSave(){
+  if (window.hatchWidget && window.hatchWidget.getState){ const s = window.hatchWidget.getState({}); return s.pk || {}; }
+  const m = document.cookie.match(/pk_save=([^;]*)/);
+  try { return m ? JSON.parse(decodeURIComponent(m[1])) : {}; } catch(e){ return {}; }
+}
+function storeSave(s){
+  if (window.hatchWidget && window.hatchWidget.setState){ const cur = window.hatchWidget.getState({}); cur.pk = s; window.hatchWidget.setState(cur); return; }
+  try { document.cookie = "pk_save=" + encodeURIComponent(JSON.stringify(s)) + "; max-age=31536000; path=/"; } catch(e){}
+}
+function renderHome(){
+  const save = loadSave();
+  const passed = save.passed || [];
+  const best = save.best || {};
+  let out = "";
+  RANKS.forEach((r, i) => {
+    const unlocked = i === 0 || passed.includes(i - 1);
+    const isPassed = passed.includes(i);
+    const hasQ = i === 0;
+    let status, cls, btn;
+    if (isPassed){ status = "合格済み" + (best[i] != null ? "（ベスト " + best[i] + "点）" : ""); cls = "st-pass"; }
+    else if (!unlocked){ status = "\u{1F512} " + RANKS[i-1].name + "に合格すると挑戦できます"; cls = "st-lock"; }
+    else if (best[i] != null){ status = "ベスト " + best[i] + "点 ・ あと少しで合格"; cls = "st-open"; }
+    else { status = "挑戦できます"; cls = "st-open"; }
+    if (!unlocked) btn = '<button class="btn rank-btn" type="button" disabled>まだ挑戦できません</button>';
+    else if (!hasQ) btn = '<button class="btn rank-btn" type="button" disabled>問題を準備中です</button>';
+    else btn = '<button class="btn rank-btn" type="button" data-rank="' + i + '">' + (isPassed ? "もう一度受ける" : "この階級を受ける") + '</button>';
+    out += '<div class="rank-card"><div class="rank-head"><span class="ball ball-' + i + '"></span><div><div class="rank-name">' + r.name + '</div><div class="rank-meta">全' + r.q + '問 ・ 目安 ' + r.time + ' ・ 合格は80点以上</div></div></div><div class="rank-status ' + cls + '">' + status + '</div>' + btn + '</div>';
+  });
+  $("rankList").innerHTML = out;
+  loadBoard();
+  document.querySelectorAll("[data-rank]").forEach(b => b.addEventListener("click", () => startExam(parseInt(b.dataset.rank, 10))));
+}
+function startExam(r){
+  playerName = $("playerName").value.trim();
+  if (!playerName){ $("playerName").style.borderColor = "#e63a50"; $("playerName").focus(); window.scrollTo({top:0, behavior:"smooth"}); return; }
+  currentRank = r;
+  idx = 0; score = 0;
+  FIELDS.forEach(f => fieldScore[f] = {ok:0, total:0});
+  QUESTIONS.forEach(q => fieldScore[q.field].total++);
+  $("screen-home").classList.add("hidden");
+  $("screen-result").classList.add("hidden");
+  $("screen-board").classList.add("hidden");
+  $("screen-quiz").classList.remove("hidden");
+  showQuestion();
+}
+function showQuestion(){
+  const q = QUESTIONS[idx];
+  $("qCount").textContent = "第" + (idx+1) + "問 / " + QUESTIONS.length;
+  $("qScore").textContent = score + "点";
+  $("qBar").style.width = ((idx+1)/QUESTIONS.length*100) + "%";
+  $("qField").textContent = q.field;
+  $("qText").textContent = q.q;
+  $("qCond").textContent = q.cond;
+  $("qExplain").classList.remove("explain-show");
+  const box = $("qChoices"); box.innerHTML = "";
+  q.choices.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "choice"; b.textContent = c;
+    b.addEventListener("click", () => answer(i));
+    box.appendChild(b);
+  });
+  $("btnNext").textContent = (idx === QUESTIONS.length-1) ? "結果を見る" : "次の問題へ";
+}
+function answer(i){
+  const q = QUESTIONS[idx];
+  const buttons = document.querySelectorAll(".choice");
+  buttons.forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.answer) b.classList.add("choice-correct");
+    else if (j === i) b.classList.add("choice-wrong");
+  });
+  const correct = (i === q.answer);
+  if (correct){ score += 10; fieldScore[q.field].ok++; }
+  $("qScore").textContent = score + "点";
+  $("qVerdict").textContent = correct ? "正解！" : "不正解…";
+  $("qVerdict").style.color = correct ? "#1faf62" : "#e63a50";
+  $("qExplainText").textContent = q.explain;
+  $("qExplain").classList.add("explain-show");
+}
+$("btnNext").addEventListener("click", () => {
+  idx++;
+  if (idx < QUESTIONS.length) showQuestion(); else showResult();
+});
+function showResult(){
+  $("screen-quiz").classList.add("hidden");
+  $("screen-result").classList.remove("hidden");
+  $("rScore").textContent = score;
+  $("rPass").textContent = QUESTIONS.length + "問中 " + (score/10) + "問正解" + (score >= 80 ? " ・ 合格！" : " ・ 合格ラインは80点");
+    const diag = $("rDiag"); diag.innerHTML = "";
+  let weakest = null, weakestRate = 2;
+  FIELDS.forEach(f => {
+    const d = fieldScore[f], rate = d.ok / d.total;
+    if (rate < weakestRate){ weakestRate = rate; weakest = f; }
+    const row = document.createElement("div"); row.className = "diag-row";
+    row.innerHTML = '<div class="d-head"><span>' + f + '</span><span class="d-val">' + d.ok + " / " + d.total + '問</span></div>' +
+      '<div class="bar"><i class="bar-fill" style="width:' + (rate*100) + '%"></i></div>';
+    diag.appendChild(row);
+  });
+  const sv = loadSave();
+  sv.best = sv.best || {};
+  if (sv.best[currentRank] == null || score > sv.best[currentRank]) sv.best[currentRank] = score;
+  if (score >= 80){ sv.passed = sv.passed || []; if (!sv.passed.includes(currentRank)) sv.passed.push(currentRank); }
+  storeSave(sv);
+  $("rWeak").innerHTML = weakestRate >= 1
+    ? (currentRank < RANKS.length - 1 ? "弱点なし。全分野パーフェクト。この調子で" + RANKS[currentRank+1].name + "に挑もう。" : "弱点なし。全分野パーフェクト。まさにチャンピオン級の実力。")
+    : "あなたの弱点は <b>" + weakest + "</b>（" + fieldScore[weakest].ok + "/" + fieldScore[weakest].total + "問）。ここを伸ばすと一気に点が上がる。チャンネルの「" + weakest + "」系クイズ動画で復習しよう。";
+  const passed = score >= 80;
+  $("btnNextRank").classList.toggle("hidden", !passed || currentRank >= RANKS.length - 1);
+  if (passed && currentRank < RANKS.length - 1)
+    $("btnNextRank").textContent = "次の階級（" + RANKS[currentRank+1].name + "）を受験する";
+  postData("/api/result", {rank: currentRank, score: score, fields: fieldScore, at: new Date().toISOString()});
+  loadBoard();
+  $("btnDownload").classList.remove("hidden");
+  $("btnShare").classList.remove("hidden");
+  $("btnHome").classList.remove("hidden");
+  drawCard();
+}
+function drawCard(){
+  const cv = $("cardCanvas"), ctx = cv.getContext("2d");
+  const g = ctx.createLinearGradient(0,0,1200,630);
+  g.addColorStop(0,"#57b6ff"); g.addColorStop(1,"#cdefff");
+  ctx.fillStyle = g; ctx.fillRect(0,0,1200,630);
+  ctx.strokeStyle = "#2a75bb"; ctx.lineWidth = 12; ctx.strokeRect(18,18,1164,594);
+  ctx.textAlign = "center";
+  ctx.font = "900 54px sans-serif";
+  ctx.strokeStyle = "#2a75bb"; ctx.lineWidth = 10;
+  ctx.strokeText("ポケモン対戦検定 " + RANKS[currentRank].name, 600, 112);
+  ctx.fillStyle = "#ffcb05";
+  ctx.fillText("ポケモン対戦検定 " + RANKS[currentRank].name, 600, 112);
+  ctx.fillStyle = "#17315e"; ctx.font = "700 40px sans-serif";
+  ctx.fillText((playerName || "挑戦者") + " さん", 600, 205);
+  ctx.fillStyle = "#2a75bb"; ctx.font = "900 175px sans-serif";
+  ctx.fillText(score + "点", 600, 405);
+  ctx.fillStyle = "#b97e00"; ctx.font = "900 58px sans-serif";
+  ctx.fillText(score >= 80 ? RANKS[currentRank].name + " 合格" : "合格ラインは80点", 600, 505);
+  ctx.fillStyle = "#17407c"; ctx.font = "600 28px sans-serif";
+  ctx.fillText("YouTube「ポケモン対戦攻略」非公式ファン検定 ・ シーズンM-9", 600, 568);
+}
+$("btnDownload").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "pokemon-kentei-result.png";
+  a.href = $("cardCanvas").toDataURL("image/png");
+  a.click();
+});
+$("btnShare").addEventListener("click", () => {
+  const text = "ポケモン対戦検定【" + RANKS[currentRank].name + "】で" + score + "点でした！分野別の弱点診断つき。キミは何点取れる？ #ポケモン対戦検定 #ポケモンチャンピオンズ";
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank");
+});
+$("btnRetry").addEventListener("click", () => startExam(currentRank));
+$("btnNextRank").addEventListener("click", () => {
+  if (currentRank + 1 === 0) startExam(0);
+  else { $("screen-result").classList.add("hidden"); $("screen-home").classList.remove("hidden"); renderHome(); }
+});
+function postData(path, data){
+  try {
+    fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)}).catch(() => {});
+  } catch(e){}
+}
+function boardCard(x){
+  const save = loadSave();
+  const liked = (save.liked || []).includes(x.id);
+  const d = x.at ? new Date(x.at) : null;
+  const when = d && !isNaN(d) ? (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") : "";
+  const badge = (x.rankName ? x.rankName : "") + (x.score != null ? " " + x.score + "点" : "");
+  return '<div style="border:2px solid #bcd8f7;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#f4faff;">'
+    + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span style="font-weight:900;color:#17407c;font-size:14px;">' + escapeHtml(x.name || "挑戦者") + '</span>'
+    + '<span style="font-size:11.5px;color:#7d8fa8;font-weight:700;">' + when + '</span></div>'
+    + (badge.trim() ? '<div style="font-size:12px;color:#b97e00;font-weight:800;margin-top:2px;">' + escapeHtml(badge) + '</div>' : '')
+    + '<p style="font-size:14px;line-height:1.7;margin-top:4px;">' + escapeHtml(x.feedback || "") + '</p>'
+    + '<button type="button" data-like="' + x.id + '" style="margin-top:6px;background:' + (liked ? "#ffe9a8" : "#fff") + ';border:2px solid #f0b90b;color:#8a6d1a;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 12px;cursor:pointer;">👍 いいね <span data-like-count="' + x.id + '">' + (x.likes || 0) + '</span></button></div>';
+}
+function boardHtml(posts){
+  if (!posts || !posts.length)
+    return '<p style="color:#7d8fa8;font-weight:700;font-size:13.5px;">まだ感想がありません。最初の感想を書いてみよう！</p>';
+  return posts.map(boardCard).join("");
+}
+function renderBoard(posts){
+  window._boardPosts = posts || [];
+  const top3 = (posts || []).slice(0, 3);
+  const h = boardHtml(top3) + ((posts && posts.length) ? '<button type="button" class="btn btn-ghost board-more" style="margin-top:2px;">もっと見る（みんなの掲示板）</button>' : '');
+  ["boardList", "boardListHome"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = h; });
+  const full = document.getElementById("boardListFull");
+  if (full) full.innerHTML = boardHtml(posts);
+  document.querySelectorAll(".board-more").forEach(b => b.addEventListener("click", openBoard));
+}
+function openBoard(){
+  ["screen-home", "screen-quiz", "screen-result"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+  $("screen-board").classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function loadBoard(){
+  const save = loadSave();
+  const mine = save.myPosts || [];
+  renderBoard(mine);
+  try {
+    fetch("/api/feedback").then(r => r.ok ? r.json() : null).then(j => {
+      if (j && Array.isArray(j.posts)) renderBoard(j.posts);
+    }).catch(() => {});
+  } catch(e){}
+}
+$("btnFeedback").addEventListener("click", () => {
+  const t = $("fbText").value.trim();
+  if (!t) { $("fbText").focus(); return; }
+  const entry = {name: playerName, rankName: RANKS[currentRank].name, rank: currentRank, score: score, feedback: t, at: new Date().toISOString()};
+  postData("/api/feedback", entry);
+  const save = loadSave();
+  save.myPosts = [entry].concat(save.myPosts || []).slice(0, 50);
+  storeSave(save);
+  $("fbText").value = "";
+  $("fbThanks").style.display = "block";
+  loadBoard();
+});
+$("btnFeedbackHome").addEventListener("click", () => {
+  const t = $("fbTextHome").value.trim();
+  if (!t) { $("fbTextHome").focus(); return; }
+  const nm = $("playerName").value.trim();
+  if (!nm) { $("playerName").style.borderColor = "#e63a50"; $("playerName").focus(); window.scrollTo({top:0, behavior:"smooth"}); return; }
+  const entry = {name: nm, rankName: "", score: null, feedback: t, at: new Date().toISOString()};
+  postData("/api/feedback", entry);
+  const save = loadSave();
+  save.myPosts = [entry].concat(save.myPosts || []).slice(0, 50);
+  storeSave(save);
+  $("fbTextHome").value = "";
+  $("fbThanksHome").style.display = "block";
+  loadBoard();
+});
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest ? ev.target.closest("[data-like]") : null;
+  if (!b) return;
+  const id = b.getAttribute("data-like");
+  const save = loadSave();
+  save.liked = save.liked || [];
+  if (save.liked.includes(id)) return;
+  save.liked.push(id);
+  storeSave(save);
+  document.querySelectorAll('[data-like-count="' + id + '"]').forEach(s => { s.textContent = parseInt(s.textContent || "0", 10) + 1; });
+  document.querySelectorAll('[data-like="' + id + '"]').forEach(x => { x.style.background = "#ffe9a8"; });
+  postData("/api/like", {id: id});
+});
+$("btnBoardBack").addEventListener("click", () => {
+  $("screen-board").classList.add("hidden");
+  $("screen-home").classList.remove("hidden");
+  renderHome();
+});
+$("btnHome").addEventListener("click", () => {
+  $("screen-result").classList.add("hidden");
+  $("screen-home").classList.remove("hidden");
+  renderHome();
+});
+renderHome();
+
+</script>
+</body>
+</html>
