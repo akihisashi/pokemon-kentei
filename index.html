@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ポケモン対戦検定｜ポケモン対戦攻略</title>
-<meta name="description" content="ポケモンチャンピオンズの対戦で必要な知識を測る非公式ファン検定。素早さ・ダメ計・特性・配分、全10問。">
+<meta name="description" content="ポケモンチャンピオンズの対戦で必要な知識を測る非公式ファン検定。素早さ・ダメージ・特性・仕組み・型読み。全5階級×12問。">
 <style>
 :root{--card2:#eef6ff;--gold:#ffcb05;--text:#1c2f5e;--muted:#5a6f9e;--ok:#1faf62;--ng:#e63a50;--line:#bcd7f5;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -114,9 +114,9 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 <p class="why-body">どっちが速いか。どの技で倒せるか。相手がどんな育て方をしているか。今どういうポケモンが環境で流行っているのか。その前提知識があるかどうかで、バトルの勝ち負けは大きく変わります。この検定で身につくのは、レーティング上位を目指すなら必ず必要になる知識だと思っています。クイズで楽しく、でも本気で強くなれる検定をご用意しました。</p>
 <p style="font-weight:900;color:#b97e00;font-size:15px;margin-top:16px;">出題分野は、この4つ。</p>
 <div class="f-row"><span class="f-name">素早さ</span><p class="f-desc">わずか1の差で、先に動けるかどうかが決まる。対戦の流れを左右する、いちばんシビアな数字です。</p></div>
-<div class="f-row"><span class="f-name">ダメージ計算</span><p class="f-desc">倒せるか・耐えるかをつかめていると、読み合いや交代の場面で一歩踏み込んだ選択ができます。</p></div>
-<div class="f-row"><span class="f-name">特性</span><p class="f-desc">対戦のルールそのもの。仕組みを知っているかどうかが、そのまま勝敗に直結します。</p></div>
-<div class="f-row"><span class="f-name">育成・配分</span><p class="f-desc">流行りの型とステータスの振り方を知ることで、相手の強さと動きが読めるようになります。</p></div>
+<div class="f-row"><span class="f-name">ダメージ</span><p class="f-desc">倒せるか・耐えるかをつかめていると、読み合いや交代の場面で一歩踏み込んだ選択ができます。</p></div>
+<div class="f-row"><span class="f-name">特性・仕組み</span><p class="f-desc">対戦のルールそのもの。仕組みを知っているかどうかが、そのまま勝敗に直結します。</p></div>
+<div class="f-row"><span class="f-name">型読み</span><p class="f-desc">行動順や受けたダメージ、見えた技と持ち物から、相手の型と配分を読み解く力です。</p></div>
 </div>
 <div class="card">
 <p class="intro-text">合格すると、次の階級に挑戦できるようになります。</p>
@@ -128,7 +128,7 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 <div class="card">
 <p style="font-weight:900;color:#17407c;font-size:17px;">みんなの掲示板</p>
 <p style="font-size:12.5px;color:#3c5a80;font-weight:600;margin-top:4px;text-align:left;">受けた人の感想がここに載ります。トレーナー名を入れて、感想や意気込みを書いてみよう。</p>
-<textarea id="fbTextHome" rows="3" maxlength="300" placeholder="例：ダメ計が全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
+<textarea id="fbTextHome" rows="3" maxlength="300" placeholder="例：型読みが全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
 <button class="btn btn-ghost" id="btnFeedbackHome" type="button" style="margin-top:8px;">掲示板に書く</button>
 <p id="fbNameErrorHome" style="display:none;color:#e63a50;font-weight:800;font-size:13.5px;margin-top:6px;text-align:left;">トレーナー名を入力してください</p>
 <p id="fbThanksHome" style="display:none;color:#1d9e57;font-weight:800;margin-top:8px;">掲示板に掲載されました。</p>
@@ -171,7 +171,7 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 <div id="fbBox" style="margin-top:20px;text-align:left;">
 <p style="font-weight:900;color:#17407c;font-size:15px;">受験者の掲示板</p>
 <p style="font-size:12.5px;color:#3c5a80;font-weight:600;margin-top:4px;">受けた感想を書くと、この掲示板に載ります。</p>
-<textarea id="fbText" rows="3" maxlength="300" placeholder="例：ダメ計が全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
+<textarea id="fbText" rows="3" maxlength="300" placeholder="例：型読みが全然できなかった。次は満点取る！" style="width:100%;margin-top:8px;padding:10px;border:3px solid #bcd8f7;border-radius:12px;font-size:14px;font-family:inherit;box-sizing:border-box;"></textarea>
 <button class="btn btn-ghost" id="btnFeedback" type="button" style="margin-top:8px;">掲示板に書く</button>
 <p id="fbThanks" style="display:none;color:#1d9e57;font-weight:800;margin-top:8px;">掲示板に掲載されました。</p>
 <p style="font-size:11.5px;color:#7d8fa8;font-weight:600;margin-top:6px;">誹謗中傷など不適切な投稿は削除します。</p>
@@ -189,14 +189,14 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 </div>
 
 <script>
-const FIELD_JA = {speed:"素早さ", dmg:"ダメ計", ability:"特性", build:"育成・配分"};
+const FIELD_JA = {speed:"素早さ", dmg:"ダメージ", ability:"特性・仕組み", read:"型読み"};
 const RANK_FILES = ["monster","super","hyper","master","champion"];
 const QUOTAS = [
-  {speed:3, dmg:3, ability:2, build:2},
-  {speed:5, dmg:5, ability:5, build:5},
-  {speed:8, dmg:8, ability:7, build:7},
-  {speed:10, dmg:10, ability:10, build:10},
-  {speed:13, dmg:12, ability:13, build:12}
+  {speed:3, dmg:3, ability:3, read:3},
+  {speed:3, dmg:3, ability:3, read:3},
+  {speed:3, dmg:3, ability:3, read:3},
+  {speed:3, dmg:3, ability:3, read:3},
+  {speed:3, dmg:3, ability:3, read:3}
 ];
 let EXAM = [];
 let correctCount = 0;
@@ -225,16 +225,16 @@ function drawExam(bank, quota){
   return picked;
 }
 
-const FIELDS = ["素早さ","ダメ計","特性","育成・配分"];
+const FIELDS = ["素早さ","ダメージ","特性・仕組み","型読み"];
 let idx = 0, score = 0, fieldScore = {}, playerName = "";
 FIELDS.forEach(f => fieldScore[f] = {ok:0, total:0});
 const $ = id => document.getElementById(id);
 const RANKS = [
-  {name:"モンスターボール級", q:10, time:"約4分"},
-  {name:"スーパーボール級", q:20, time:"約8分"},
-  {name:"ハイパーボール級", q:30, time:"約13分"},
-  {name:"マスターボール級", q:40, time:"約17分"},
-  {name:"チャンピオン級", q:50, time:"約21分"}
+  {name:"モンスターボール級", q:12, time:"約5分"},
+  {name:"スーパーボール級", q:12, time:"約5分"},
+  {name:"ハイパーボール級", q:12, time:"約5分"},
+  {name:"マスターボール級", q:12, time:"約5分"},
+  {name:"チャンピオン級", q:12, time:"約5分"}
 ];
 let currentRank = 0;
 let currentScreen = "home";
@@ -314,7 +314,7 @@ function renderHome(){
     else { status = "挑戦できます"; cls = "st-open"; }
     if (!unlocked) btn = '<button class="btn rank-btn" type="button" disabled>まだ挑戦できません</button>';
     else btn = '<button class="btn rank-btn" type="button" data-rank="' + i + '">' + (isPassed ? "もう一度受ける" : "この階級を受ける") + '</button>';
-    out += '<div class="rank-card"><div class="rank-head"><span class="ball ball-' + i + '"></span><div><div class="rank-name">' + r.name + '</div><div class="rank-meta">全' + r.q + '問 ・ 目安 ' + r.time + ' ・ 合格は80点以上</div></div></div><div class="rank-status ' + cls + '">' + status + '</div>' + btn + '</div>';
+    out += '<div class="rank-card"><div class="rank-head"><span class="ball ball-' + i + '"></span><div><div class="rank-name">' + r.name + '</div><div class="rank-meta">全' + r.q + '問 ・ 目安 ' + r.time + ' ・ 合格は10問正解（83点）</div></div></div><div class="rank-status ' + cls + '">' + status + '</div>' + btn + '</div>';
   });
   $("rankList").innerHTML = out;
   loadBoard();
@@ -405,7 +405,7 @@ function showResult(){
     const sv = loadSave();
     sv.best = sv.best || {};
     if (sv.best[currentRank] == null || score > sv.best[currentRank]) sv.best[currentRank] = score;
-    if (score >= 80){ sv.passed = sv.passed || []; if (!sv.passed.includes(currentRank)) sv.passed.push(currentRank); }
+    if (correctCount >= 10){ sv.passed = sv.passed || []; if (!sv.passed.includes(currentRank)) sv.passed.push(currentRank); }
     storeSave(sv);
     postData("/api/result", {name: playerName, rank: currentRank, grade: RANKS[currentRank].name, score: score, correct: correctCount, total: EXAM.length, fields: fieldScore, answers: answerLog, at: new Date().toISOString()});
   }
@@ -415,7 +415,7 @@ function showResult(){
 function renderResult(){
   score = Math.round(100 * correctCount / EXAM.length);
   $("rScore").textContent = score;
-  $("rPass").textContent = EXAM.length + "問中 " + correctCount + "問正解" + (score >= 80 ? " ・ 合格！" : " ・ 合格ラインは80点");
+  $("rPass").textContent = EXAM.length + "問中 " + correctCount + "問正解" + (correctCount >= 10 ? " ・ 合格！" : " ・ 合格ラインは10問正解");
   const diag = $("rDiag"); diag.innerHTML = "";
   let weakest = null, weakestRate = 2;
   FIELDS.forEach(f => {
@@ -429,7 +429,7 @@ function renderResult(){
   $("rWeak").innerHTML = weakestRate >= 1
     ? (currentRank < RANKS.length - 1 ? "弱点なし。全分野パーフェクト。この調子で" + RANKS[currentRank+1].name + "に挑もう。" : "弱点なし。全分野パーフェクト。まさにチャンピオン級の実力。")
     : "あなたの弱点は <b>" + weakest + "</b>（" + fieldScore[weakest].ok + "/" + fieldScore[weakest].total + "問）。ここを伸ばすと一気に点が上がる。チャンネルの「" + weakest + "」系クイズ動画で復習しよう。";
-  const passed = score >= 80;
+  const passed = correctCount >= 10;
   $("btnNextRank").classList.toggle("hidden", !passed || currentRank >= RANKS.length - 1);
   if (passed && currentRank < RANKS.length - 1)
     $("btnNextRank").textContent = "次の階級（" + RANKS[currentRank+1].name + "）を受験する";
@@ -456,7 +456,7 @@ function drawCard(){
   ctx.fillStyle = "#2a75bb"; ctx.font = "900 175px sans-serif";
   ctx.fillText(score + "点", 600, 405);
   ctx.fillStyle = "#b97e00"; ctx.font = "900 58px sans-serif";
-  ctx.fillText(score >= 80 ? RANKS[currentRank].name + " 合格" : "合格ラインは80点", 600, 505);
+  ctx.fillText(correctCount >= 10 ? RANKS[currentRank].name + " 合格" : "合格ラインは10問正解", 600, 505);
   ctx.fillStyle = "#17407c"; ctx.font = "600 28px sans-serif";
   ctx.fillText("YouTube「ポケモン対戦攻略」非公式ファン検定 ・ シーズンM-9", 600, 568);
 }
@@ -580,7 +580,14 @@ $("btnHome").addEventListener("click", () => {
       correctCount = saved.correctCount || 0;
       answerLog = saved.answerLog || [];
       currentRank = saved.currentRank || 0;
-      if (saved.fieldScore) fieldScore = saved.fieldScore;
+      if (saved.fieldScore){
+        const OLD_FIELD = {"ダメ計":"ダメージ", "特性":"特性・仕組み", "育成・配分":"型読み"};
+        Object.keys(saved.fieldScore).forEach(k => {
+          const nk = OLD_FIELD[k] || k;
+          if (fieldScore[nk]) fieldScore[nk] = saved.fieldScore[k];
+        });
+        EXAM.forEach(q => { if (OLD_FIELD[q.field]) q.field = OLD_FIELD[q.field]; });
+      }
       if (saved.screen === "result" && saved.finished){ finished = true; score = saved.score || 0; restored = "result"; }
       else if (saved.screen === "quiz" && !saved.finished && idx < EXAM.length) restored = "quiz";
     }

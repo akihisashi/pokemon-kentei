@@ -65,7 +65,7 @@ async function loadAll(){
   results.forEach(r => {
     const g = r.grade || ("rank" + r.rank);
     byRank[g] = (byRank[g] || 0) + 1;
-    if (typeof r.score === "number"){ sum += r.score; if (r.score >= 80) pass++; }
+    if (typeof r.score === "number"){ sum += r.score; if (typeof r.correct === "number" && r.total){ if (r.total === 12 ? r.correct >= 10 : r.correct >= Math.ceil(r.total * 0.8)) pass++; } else if (r.score >= 80) pass++; }
     (r.answers || []).forEach(a => { if (!a.ok) wrongCount[a.id] = (wrongCount[a.id] || 0) + 1; });
   });
   const avg = results.length ? Math.round(sum / results.length) : 0;
@@ -95,7 +95,7 @@ const RANK_DEFS = [
   {file:"master", name:"マスターボール級"},
   {file:"champion", name:"チャンピオン級"}
 ];
-const FIELD_JA = {speed:"素早さ", dmg:"ダメージ計算", ability:"特性", build:"育成・配分"};
+const FIELD_JA = {speed:"素早さ", dmg:"ダメージ", ability:"特性・仕組み", read:"型読み", build:"育成・配分（旧）"};
 async function loadQuestions(rankIdx){
   document.querySelectorAll("[data-qtab]").forEach(b => b.className = parseInt(b.dataset.qtab,10) === rankIdx ? "" : "sub");
   const bank = await fetch("/questions/" + RANK_DEFS[rankIdx].file + ".json").then(r => r.json());
