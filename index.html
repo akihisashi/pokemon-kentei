@@ -134,6 +134,7 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 <p id="fbThanksHome" style="display:none;color:#1d9e57;font-weight:800;margin-top:8px;">掲示板に掲載されました。</p>
 <p style="font-size:11.5px;color:#7d8fa8;font-weight:600;margin-top:6px;">誹謗中傷など不適切な投稿は削除します。</p>
 <div id="boardListHome" style="margin-top:14px;text-align:left;"></div>
+<div style="text-align:right;margin-top:6px;"><button type="button" onclick="openBoard()" style="background:none;border:none;color:#3c5a80;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 2px;text-decoration:underline;">一覧を見る</button></div>
 </div>
 <div class="card" style="text-align:center;">
 <p style="font-weight:900;color:#17407c;font-size:17px;">この検定を作っているチャンネル</p>
@@ -511,7 +512,8 @@ function renderBoard(posts){
   window._boardPosts = posts || [];
   const top3 = (posts || []).filter(function(p){ return p.featured; }).slice(0, 3);
   const h = boardHtml(top3, '') + ((posts && posts.length) ? '<div style="text-align:right;margin-top:6px;"><button type="button" class="board-more" style="background:none;border:none;color:#3c5a80;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 2px;text-decoration:underline;">一覧を見る</button></div>' : '');
-  ["boardList", "boardListHome"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = h; });
+  const elResult = document.getElementById("boardList"); if (elResult) elResult.innerHTML = h;
+  const elHome = document.getElementById("boardListHome"); if (elHome) elHome.innerHTML = boardHtml(top3, '');
   const full = document.getElementById("boardListFull");
   if (full) full.innerHTML = boardHtml(posts);
   document.querySelectorAll(".board-more").forEach(b => b.addEventListener("click", openBoard));
