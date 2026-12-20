@@ -111,12 +111,12 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 <section id="screen-home">
 <div class="card why">
 <p class="why-title">ポケモン対戦は、知識ゲー。</p>
-<p class="why-body">どっちが速いか。どの技で倒せるか。相手がどんな育て方をしているか。今どういうポケモンが環境で流行っているのか。その前提知識があるかどうかで、バトルの勝ち負けは大きく変わります。この検定で身につくのは、レーティング上位を目指すなら必ず必要になる知識だと思っています。クイズで楽しく、でも本気で強くなれる検定をご用意しました。</p>
+<p class="why-body">どっちが速いか。どの技で倒せるか。相手が何をしてくるか。その知識があるかどうかで、バトルの勝ち負けは大きく変わります。クイズで楽しく、でも本気で強くなれる。そんな検定を用意しました。</p>
 <p style="font-weight:900;color:#b97e00;font-size:15px;margin-top:16px;">出題分野は、この4つ。</p>
-<div class="f-row"><span class="f-name">素早さ</span><p class="f-desc">わずか1の差で、先に動けるかどうかが決まる。対戦の流れを左右する、いちばんシビアな数字です。</p></div>
-<div class="f-row"><span class="f-name">ダメージ</span><p class="f-desc">倒せるか・耐えるかをつかめていると、読み合いや交代の場面で一歩踏み込んだ選択ができます。</p></div>
-<div class="f-row"><span class="f-name">特性・仕組み</span><p class="f-desc">対戦のルールそのもの。仕組みを知っているかどうかが、そのまま勝敗に直結します。</p></div>
-<div class="f-row"><span class="f-name">型読み</span><p class="f-desc">行動順や受けたダメージ、見えた技と持ち物から、相手の型と配分を読み解く力です。</p></div>
+<div class="f-row"><span class="f-name">素早さ</span><p class="f-desc">わずか1の差で先に動けるかが決まる、いちばんシビアな数字。</p></div>
+<div class="f-row"><span class="f-name">ダメージ</span><p class="f-desc">倒せるか・耐えるかが分かると、読み合いや交代で一歩踏み込める。</p></div>
+<div class="f-row"><span class="f-name">特性・仕組み</span><p class="f-desc">対戦のルールそのもの。知っているかどうかが、そのまま勝敗に直結する。</p></div>
+<div class="f-row"><span class="f-name">型読み</span><p class="f-desc">行動順や受けたダメージ、見えた技から、相手の型と配分を読み解く力。</p></div>
 </div>
 <div class="card">
 <p class="intro-text">合格すると、次の階級に挑戦できるようになります。</p>
@@ -510,7 +510,7 @@ function boardHtml(posts, emptyMsg){
 function renderBoard(posts){
   window._boardPosts = posts || [];
   const top3 = (posts || []).filter(function(p){ return p.featured; }).slice(0, 3);
-  const h = boardHtml(top3, '') + ((posts && posts.length) ? '<button type="button" class="btn btn-ghost board-more" style="margin-top:2px;">もっと見る（みんなの掲示板）</button>' : '');
+  const h = boardHtml(top3, '') + ((posts && posts.length) ? '<div style="text-align:right;margin-top:6px;"><button type="button" class="board-more" style="background:none;border:none;color:#3c5a80;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 2px;text-decoration:underline;">一覧を見る</button></div>' : '');
   ["boardList", "boardListHome"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = h; });
   const full = document.getElementById("boardListFull");
   if (full) full.innerHTML = boardHtml(posts);
