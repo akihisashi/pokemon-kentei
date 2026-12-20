@@ -47,6 +47,12 @@
   <h2>問題バンク一覧（チェック・編集用） <button type="button" class="toggle" data-toggle="secBank">閉じる</button></h2>
   <div id="secBank"><div class="card">
     <p class="muted">ここで編集して保存すると、ユーザー画面の出題にもすぐ反映されます（元のデータは残り、「元に戻す」でいつでも復元できます）。</p>
+    <div style="margin-top:8px;">
+      <button type="button" class="sub" id="btnExportBank">編集分を書き出す（JSON）</button>
+      <button type="button" class="sub" id="btnImportBank">書き出しから復元</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
+      <span class="muted" id="exportMsg"></span>
+    </div>
     <div id="qTabs" style="margin:10px 0;"></div>
     <div id="qList"></div>
   </div></div>
@@ -195,6 +201,38 @@ document.addEventListener("click", async ev => {
   if (!confirm("この受験結果を削除しますか？（テストデータの整理用です）")) return;
   await fetch("/api/admin", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({key: KEY, action: "delete_result", resultKey: b.dataset.delResult})});
   loadAll();
+});
+$("btnExportBank").addEventListener("click", async () => {
+  await loadOverrides();
+  const data = JSON.stringify(OVERRIDES, null, 1);
+  const blob = new Blob([data], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kentei-bank-overrides.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $("exportMsg").textContent = "書き出しました（" + Object.keys(OVERRIDES).length + "件）。";
+});
+$("btnImportBank").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async ev => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  try {
+    const parsed = JSON.parse(await f.text());
+    const entries = Object.values(parsed || {}).filter(q => q && q.id);
+    if (!entries.length) { $("exportMsg").textContent = "復元できる編集分がファイルにありませんでした。"; return; }
+    if (!confirm(entries.length + "件の編集分を復元しますか？（同じ問題IDの編集は上書きされます）")) return;
+    let ok = 0;
+    for (const q of entries) {
+      const r = await fetch("/api/admin", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({key: KEY, action: "bank_save", question: q})}).then(x => x.json()).catch(() => null);
+      if (r && r.ok) ok++;
+    }
+    $("exportMsg").textContent = "復元しました（" + ok + "/" + entries.length + "件）。反映まで数十秒かかることがあります。";
+    await loadOverrides(); loadQuestions(CUR_RANK);
+  } catch(e) {
+    $("exportMsg").textContent = "ファイルの読み込みに失敗しました。";
+  }
+  ev.target.value = "";
 });
 $("btnLogin").addEventListener("click", async () => {
   KEY = $("keyInput").value.trim();
