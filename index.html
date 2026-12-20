@@ -148,6 +148,7 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 <span class="field-tag" id="qField">素早さ</span>
 <p class="q-text" id="qText"></p>
 <div class="cond" id="qCond"></div>
+<div id="qNote" style="display:none;font-size:12px;color:#7d8fa8;font-weight:700;margin-top:6px;text-align:left;"></div>
 <div class="choices" id="qChoices"></div>
 <div class="explain" id="qExplain">
 <p class="verdict" id="qVerdict"></p>
@@ -389,6 +390,9 @@ function showQuestion(){
   $("qText").textContent = q.q;
   $("qCond").textContent = q.cond;
   $("qCond").style.display = condIsDuplicate(q.q, q.cond) ? "none" : "";
+  const showBaseNote = currentRank === 0 && q.field === "素早さ" && q.cond && q.cond.indexOf("種族値") >= 0 && $("qCond").style.display !== "none";
+  $("qNote").style.display = showBaseNote ? "" : "none";
+  if (showBaseNote) $("qNote").textContent = "※ 種族値がヒントとして書いてあるのはモンスターボール級だけです。スーパーボール級からは種族値の記載がなくなり、実数値や配分から考える問題になります。";
   $("qExplain").classList.remove("explain-show");
   const box = $("qChoices"); box.innerHTML = "";
   q.choices.forEach((c, i) => {
