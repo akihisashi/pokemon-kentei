@@ -392,7 +392,7 @@ function showQuestion(){
   $("qCond").style.display = condIsDuplicate(q.q, q.cond) ? "none" : "";
   const showBaseNote = currentRank === 0 && q.field === "素早さ" && q.cond && q.cond.indexOf("種族値") >= 0 && $("qCond").style.display !== "none";
   $("qNote").style.display = showBaseNote ? "" : "none";
-  if (showBaseNote) $("qNote").textContent = "※ 種族値がヒントとして書いてあるのはモンスターボール級だけです。スーパーボール級からは種族値の記載がなくなり、実数値や配分から考える問題になります。";
+  if (showBaseNote) $("qNote").textContent = "※ 具体的な種族値がヒントとして書いてあるのはモンスターボール級だけです。スーパーボール級からは実数値を配分から考える問題になります。";
   $("qExplain").classList.remove("explain-show");
   const box = $("qChoices"); box.innerHTML = "";
   q.choices.forEach((c, i) => {
