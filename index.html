@@ -163,6 +163,7 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 <p class="score-unit" id="rPass">10問中 0問正解</p>
 <div class="diag" id="rDiag"></div>
 <div class="weak" id="rWeak"></div>
+<button class="btn btn-ghost hidden" id="btnReview" type="button" style="margin-top:10px;">間違った問題を確認する</button>
 <canvas class="result-canvas" id="cardCanvas" width="1200" height="630"></canvas>
 <button class="btn hidden" id="btnNextRank">次の階級を受験する</button>
 <button class="btn btn-ghost" id="btnRetry">もう一度受ける</button>
@@ -179,6 +180,13 @@ body.in-quiz h1{font-size:21px;margin:2px 0 0;}
 <div id="boardList" style="margin-top:14px;"></div>
 </div>
 <p class="note">間違えた分野の解説動画は、チャンネル「<a href="https://www.youtube.com/channel/UCK2aqmhowlJUBo6uCK3cLUA" target="_blank" rel="noopener" style="color:#1f6fb7;font-weight:900;">ポケモン対戦攻略</a>」で公開中。次は満点を狙おう。</p>
+</section>
+<section id="screen-review" class="card hidden">
+<p style="font-weight:900;color:#17407c;font-size:19px;text-align:center;">間違った問題の復習</p>
+<p id="reviewCount" style="font-size:13.5px;color:#3c5a80;font-weight:700;margin-top:8px;text-align:center;"></p>
+<div id="reviewList" style="margin-top:14px;text-align:left;"></div>
+<button class="btn hidden" id="btnReviewNextRank" type="button" style="margin-top:16px;">次の階級を受験する</button>
+<button class="btn btn-ghost" id="btnReviewBack" type="button" style="margin-top:10px;">戻る（結果の画面へ）</button>
 </section>
 <section id="screen-board" class="card hidden">
 <p style="font-weight:900;color:#17407c;font-size:19px;text-align:center;">みんなの掲示板</p>
@@ -274,7 +282,7 @@ function loadSessionState(){
 }
 function pageUrl(){ return location.pathname + location.search + location.hash; }
 function showScreen(name, push){
-  ["home","quiz","result","board"].forEach(n => { $("screen-" + n).classList.toggle("hidden", n !== name); });
+  ["home","quiz","result","board","review"].forEach(n => { $("screen-" + n).classList.toggle("hidden", n !== name); });
   document.body.classList.toggle("in-quiz", name === "quiz");
   currentScreen = name;
   if (push){ try { history.pushState({screen: name}, "", pageUrl()); } catch(e){} }
@@ -300,6 +308,8 @@ function restoreScreen(name){
     showScreen("quiz", false); showQuestion(); restoreAnswered();
   } else if (name === "result" && finished && EXAM && EXAM.length){
     showScreen("result", false); renderResult();
+  } else if (name === "review" && finished && EXAM && EXAM.length){
+    showScreen("review", false); renderReview();
   } else if (name === "board"){
     showScreen("board", false); loadBoard();
   } else {
@@ -448,6 +458,9 @@ function renderResult(){
   $("rWeak").innerHTML = weakestRate >= 1
     ? (currentRank < RANKS.length - 1 ? "弱点なし。全分野パーフェクト。この調子で" + RANKS[currentRank+1].name + "に挑もう。" : "弱点なし。全分野パーフェクト。まさにチャンピオン級の実力。")
     : "あなたの弱点は <b>" + weakest + "</b>（" + fieldScore[weakest].ok + "/" + fieldScore[weakest].total + "問）。ここを伸ばすと一気に点が上がる。チャンネルの「" + weakest + "」系クイズ動画で復習しよう。";
+  const wrongCount = EXAM.length - correctCount;
+  $("btnReview").classList.toggle("hidden", wrongCount <= 0);
+  if (wrongCount > 0) $("btnReview").textContent = "間違った問題を確認する（" + wrongCount + "問）";
   const passed = correctCount >= 10;
   $("btnNextRank").classList.toggle("hidden", !passed || currentRank >= RANKS.length - 1);
   if (passed && currentRank < RANKS.length - 1)
@@ -457,6 +470,29 @@ function renderResult(){
   $("btnShare").classList.remove("hidden");
   $("btnHome").classList.remove("hidden");
   drawCard();
+}
+function renderReview(){
+  const wrong = EXAM.map((q, i) => ({q: q, log: answerLog[i]})).filter(x => x.log && !x.log.ok);
+  $("reviewCount").textContent = EXAM.length + "問中 " + wrong.length + "問間違えました。答えと解説で復習しよう。";
+  $("reviewList").innerHTML = wrong.map((x, n) => {
+    const q = x.q;
+    const choices = q.choices.map((c, j) => {
+      if (j === q.answer) return '<div style="font-weight:900;color:#1d9e57;">◎ ' + escapeHtml(c) + '（答えはこれ）</div>';
+      if (j === x.log.choice) return '<div style="font-weight:800;color:#e63a50;">✕ ' + escapeHtml(c) + '（あなたの答え）</div>';
+      return '<div>・' + escapeHtml(c) + '</div>';
+    }).join("");
+    return '<div style="border:3px solid #bcd8f7;border-radius:12px;padding:12px 14px;margin-bottom:12px;">' +
+      '<div style="font-weight:900;color:#17407c;">問' + (n + 1) + ' <span style="font-size:12px;color:#b97e00;">' + escapeHtml(q.field || "") + '</span></div>' +
+      '<div style="font-weight:700;margin-top:6px;line-height:1.7;">' + escapeHtml(q.q) + '</div>' +
+      (q.cond ? '<div style="white-space:pre-wrap;font-size:13px;color:#3c5a80;font-weight:600;margin-top:6px;line-height:1.7;">' + escapeHtml(q.cond) + '</div>' : '') +
+      '<div style="margin-top:8px;font-size:14px;line-height:1.8;">' + choices + '</div>' +
+      '<div style="font-size:13px;margin-top:8px;line-height:1.8;background:#f4faff;border-radius:8px;padding:8px 10px;">解説：' + escapeHtml(q.explain || "") + '</div>' +
+      '</div>';
+  }).join("") || '<p style="font-weight:800;color:#1d9e57;">間違えた問題はありません。全問正解！</p>';
+  const passed = correctCount >= 10;
+  $("btnReviewNextRank").classList.toggle("hidden", !passed || currentRank >= RANKS.length - 1);
+  if (passed && currentRank < RANKS.length - 1)
+    $("btnReviewNextRank").textContent = "次の階級（" + RANKS[currentRank+1].name + "）を受験する";
 }
 function drawCard(){
   const cv = $("cardCanvas"), ctx = cv.getContext("2d");
@@ -491,6 +527,9 @@ $("btnShare").addEventListener("click", () => {
 });
 $("btnRetry").addEventListener("click", () => startExam(currentRank));
 $("btnNextRank").addEventListener("click", () => { startExam(currentRank + 1); });
+$("btnReview").addEventListener("click", () => { renderReview(); showScreen("review", true); });
+$("btnReviewBack").addEventListener("click", () => { showScreen("result", true); renderResult(); });
+$("btnReviewNextRank").addEventListener("click", () => { startExam(currentRank + 1); });
 function postData(path, data){
   if (TEST_MODE) return;
   try {
@@ -609,6 +648,7 @@ $("btnHome").addEventListener("click", () => {
         EXAM.forEach(q => { if (OLD_FIELD[q.field]) q.field = OLD_FIELD[q.field]; });
       }
       if (saved.screen === "result" && saved.finished){ finished = true; score = saved.score || 0; restored = "result"; }
+      else if (saved.screen === "review" && saved.finished){ finished = true; score = saved.score || 0; restored = "review"; }
       else if (saved.screen === "quiz" && !saved.finished && idx < EXAM.length) restored = "quiz";
     }
     if (restored === "home" && saved.screen === "board") restored = "board";
@@ -620,6 +660,9 @@ $("btnHome").addEventListener("click", () => {
   } else if (restored === "result"){
     try { history.pushState({screen: "result"}, "", pageUrl()); } catch(e){}
     showScreen("result", false); renderResult();
+  } else if (restored === "review"){
+    try { history.pushState({screen: "review"}, "", pageUrl()); } catch(e){}
+    showScreen("review", false); renderReview();
   } else if (restored === "board"){
     try { history.pushState({screen: "board"}, "", pageUrl()); } catch(e){}
     showScreen("board", false); loadBoard();
