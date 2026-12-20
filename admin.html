@@ -8,22 +8,29 @@
   body { font-family: sans-serif; background:#eaf6ff; color:#17315e; margin:0; padding:16px; }
   .wrap { max-width:860px; margin:0 auto; }
   h1 { font-size:20px; }
-  h2 { font-size:16px; margin-top:28px; border-left:6px solid #2a75bb; padding-left:8px; }
+  h2 { font-size:16px; margin-top:28px; border-left:6px solid #2a75bb; padding-left:8px; display:flex; align-items:center; justify-content:space-between; }
   .card { background:#fff; border:3px solid #2a75bb; border-radius:14px; padding:14px 16px; margin-top:12px; }
   table { width:100%; border-collapse:collapse; font-size:13px; }
   th, td { border-bottom:1px solid #d7e9fa; padding:6px 8px; text-align:left; vertical-align:top; }
   button { background:#2a75bb; color:#fff; border:none; border-radius:8px; padding:6px 12px; font-weight:700; cursor:pointer; }
   button.sub { background:#fff; color:#2a75bb; border:2px solid #2a75bb; }
   button.danger { background:#e63a50; }
+  button.toggle { background:#fff; color:#2a75bb; border:2px solid #2a75bb; font-size:12px; padding:3px 10px; }
   input { padding:8px; border:2px solid #bcd8f7; border-radius:8px; font-size:14px; }
+  textarea, select { padding:8px; border:2px solid #bcd8f7; border-radius:8px; font-size:13.5px; font-family:inherit; width:100%; box-sizing:border-box; }
   .muted { color:#7d8fa8; font-size:12px; font-weight:600; }
   .stat { display:inline-block; margin-right:18px; font-weight:900; }
   .wrong { color:#e63a50; font-weight:700; }
+  .toplink { display:inline-block; background:#f0b90b; color:#17315e; font-weight:900; text-decoration:none; border-radius:8px; padding:8px 14px; margin-top:6px; }
+  .edited-badge { background:#ffe9a8; color:#8a6d1a; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:900; }
+  .editbox { background:#f4faff; border:2px dashed #2a75bb; border-radius:10px; padding:10px 12px; margin-top:8px; }
+  .editbox label { display:block; font-size:12px; font-weight:900; color:#17407c; margin-top:8px; }
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>ポケモン対戦検定 管理画面</h1>
+<a class="toplink" href="https://pokemon-kentei.pages.dev/" target="_blank" rel="noopener">ユーザー画面を開く →</a>
 <div class="card" id="loginBox">
   <p style="font-weight:700;">管理キーを入力してください</p>
   <input type="password" id="keyInput" size="36">
@@ -31,26 +38,40 @@
   <p class="muted" id="loginMsg"></p>
 </div>
 <div id="main" style="display:none;">
-  <h2>概要</h2>
-  <div class="card" id="stats"></div>
-  <h2>受験結果（新しい順）</h2>
-  <div class="card"><table><thead><tr><th>日時</th><th>名前</th><th>階級</th><th>点数</th><th>間違えた問題</th></tr></thead><tbody id="resultRows"></tbody></table></div>
-  <h2>問題別の間違い数（多い順）</h2>
-  <div class="card"><table><thead><tr><th>問題ID</th><th>間違い</th></tr></thead><tbody id="wrongRows"></tbody></table></div>
-  <h2>問題バンク一覧（チェック用）</h2>
-  <div class="card">
-    <div id="qTabs" style="margin-bottom:10px;"></div>
+  <h2>概要 <button type="button" class="toggle" data-toggle="secStats">閉じる</button></h2>
+  <div id="secStats"><div class="card" id="stats"></div></div>
+  <h2>受験結果（新しい順） <button type="button" class="toggle" data-toggle="secResults">閉じる</button></h2>
+  <div id="secResults"><div class="card"><table><thead><tr><th>日時</th><th>名前</th><th>階級</th><th>点数</th><th>間違えた問題</th><th>操作</th></tr></thead><tbody id="resultRows"></tbody></table></div></div>
+  <h2>問題別の間違い数（多い順） <button type="button" class="toggle" data-toggle="secWrong">閉じる</button></h2>
+  <div id="secWrong"><div class="card"><table><thead><tr><th>問題ID</th><th>間違い</th></tr></thead><tbody id="wrongRows"></tbody></table></div></div>
+  <h2>問題バンク一覧（チェック・編集用） <button type="button" class="toggle" data-toggle="secBank">閉じる</button></h2>
+  <div id="secBank"><div class="card">
+    <p class="muted">ここで編集して保存すると、ユーザー画面の出題にもすぐ反映されます（元のデータは残り、「元に戻す」でいつでも復元できます）。</p>
+    <div id="qTabs" style="margin:10px 0;"></div>
     <div id="qList"></div>
-  </div>
-  <h2>掲示板の投稿（新しい順）</h2>
-  <div class="card"><table><thead><tr><th>日時</th><th>名前</th><th>内容</th><th>状態</th><th>操作</th></tr></thead><tbody id="postRows"></tbody></table></div>
+  </div></div>
+  <h2>掲示板の投稿（新しい順） <button type="button" class="toggle" data-toggle="secPosts">閉じる</button></h2>
+  <div id="secPosts"><div class="card"><table><thead><tr><th>日時</th><th>名前</th><th>内容</th><th>状態</th><th>操作</th></tr></thead><tbody id="postRows"></tbody></table></div></div>
 </div>
 </div>
 <script>
 let KEY = "";
+let OVERRIDES = {};
+let CUR_RANK = 0;
+let CUR_BANK = [];
 const $ = id => document.getElementById(id);
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function fmt(at){ const d = at ? new Date(at) : null; return d && !isNaN(d) ? (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") : ""; }
+
+document.addEventListener("click", ev => {
+  const t = ev.target.closest ? ev.target.closest("[data-toggle]") : null;
+  if (!t) return;
+  const box = $(t.dataset.toggle);
+  if (!box) return;
+  const hidden = box.style.display === "none";
+  box.style.display = hidden ? "" : "none";
+  t.textContent = hidden ? "閉じる" : "開く";
+});
 
 async function loadAll(){
   const [rj, pj] = await Promise.all([
@@ -76,8 +97,9 @@ async function loadAll(){
     Object.keys(byRank).map(g => '<span class="stat" style="font-size:13px;">' + esc(g) + '：' + byRank[g] + '人</span>').join("");
   $("resultRows").innerHTML = results.map(r => {
     const wrong = (r.answers || []).filter(a => !a.ok).map(a => a.id).join(", ");
-    return "<tr><td>" + fmt(r.at) + "</td><td>" + esc(r.name || "（旧データ）") + "</td><td>" + esc(r.grade || "") + "</td><td>" + (r.score != null ? r.score + "点" : "") + "</td><td class='wrong'>" + esc(wrong) + "</td></tr>";
-  }).join("") || '<tr><td colspan="5">まだデータがありません</td></tr>';
+    const del = r._key ? '<button class="danger" data-del-result="' + esc(r._key) + '">削除</button>' : '';
+    return "<tr><td>" + fmt(r.at) + "</td><td>" + esc(r.name || "（旧データ）") + "</td><td>" + esc(r.grade || "") + "</td><td>" + (r.score != null ? r.score + "点" : "") + "</td><td class='wrong'>" + esc(wrong) + "</td><td>" + del + "</td></tr>";
+  }).join("") || '<tr><td colspan="6">まだデータがありません</td></tr>';
   $("wrongRows").innerHTML = Object.entries(wrongCount).sort((a,b) => b[1]-a[1]).slice(0,30)
     .map(([id, n]) => "<tr><td>" + esc(id) + "</td><td>" + n + "</td></tr>").join("") || '<tr><td colspan="2">まだデータがありません</td></tr>';
   const posts = pj.posts || [];
@@ -96,28 +118,89 @@ const RANK_DEFS = [
   {file:"champion", name:"チャンピオン級"}
 ];
 const FIELD_JA = {speed:"素早さ", dmg:"ダメージ", ability:"特性・仕組み", read:"型読み", build:"育成・配分（旧）"};
+
+async function loadOverrides(){
+  const j = await fetch("/api/admin?type=bank&key=" + encodeURIComponent(KEY)).then(r => r.json());
+  OVERRIDES = j.overrides || {};
+}
+
 async function loadQuestions(rankIdx){
+  CUR_RANK = rankIdx;
   document.querySelectorAll("[data-qtab]").forEach(b => b.className = parseInt(b.dataset.qtab,10) === rankIdx ? "" : "sub");
-  const bank = await fetch("/questions/" + RANK_DEFS[rankIdx].file + ".json").then(r => r.json());
-  $("qList").innerHTML = bank.map(q =>
-    '<div style="border-bottom:2px solid #d7e9fa;padding:10px 0;">' +
-    '<div style="font-weight:900;">' + esc(q.id) + ' <span class="muted">' + esc(FIELD_JA[q.field] || q.field) + '</span></div>' +
+  const base = await fetch("/questions/" + RANK_DEFS[rankIdx].file + ".json").then(r => r.json());
+  CUR_BANK = base.map(q => OVERRIDES[q.id] ? Object.assign({}, q, OVERRIDES[q.id]) : q);
+  $("qList").innerHTML = CUR_BANK.map((q, qi) => {
+    const edited = !!OVERRIDES[q.id];
+    return '<div style="border-bottom:2px solid #d7e9fa;padding:10px 0;">' +
+    '<div style="font-weight:900;">' + esc(q.id) + ' <span class="muted">' + esc(FIELD_JA[q.field] || q.field) + '</span>' + (edited ? ' <span class="edited-badge">編集済み（上書き中）</span>' : '') +
+    ' <button type="button" class="sub" data-edit="' + qi + '" style="float:right;">編集</button></div>' +
     '<div style="font-weight:700;margin-top:4px;">' + esc(q.q) + '</div>' +
     '<div class="muted" style="white-space:pre-wrap;">' + esc(q.cond || "") + '</div>' +
     '<div style="margin-top:4px;">' + q.choices.map((c, i) => (i === q.answer ? '<span style="font-weight:900;color:#1d9e57;">◎ ' + esc(c) + '</span>' : '<span>・' + esc(c) + '</span>')).join("　") + '</div>' +
     '<div style="font-size:12.5px;margin-top:4px;">解説：' + esc(q.explain || "") + '</div>' +
-    '</div>'
-  ).join("");
+    '<div class="editbox" id="edit-' + qi + '" style="display:none;">' +
+      '<label>問題文</label><textarea id="eq-' + qi + '" rows="2">' + esc(q.q) + '</textarea>' +
+      '<label>条件</label><textarea id="ec-' + qi + '" rows="3">' + esc(q.cond || "") + '</textarea>' +
+      '<label>選択肢（1行に1つ）</label><textarea id="ech-' + qi + '" rows="4">' + esc(q.choices.join("\n")) + '</textarea>' +
+      '<label>正解の選択肢</label><select id="ea-' + qi + '">' + q.choices.map((c, i) => '<option value="' + i + '"' + (i === q.answer ? ' selected' : '') + '>選択肢' + (i + 1) + '：' + esc(c) + '</option>').join("") + '</select>' +
+      '<label>解説</label><textarea id="ee-' + qi + '" rows="3">' + esc(q.explain || "") + '</textarea>' +
+      '<div style="margin-top:10px;"><button type="button" data-save="' + qi + '">保存して反映</button> ' +
+      (edited ? '<button type="button" class="danger" data-reset="' + qi + '">元に戻す</button> ' : '') +
+      '<span class="muted" id="emsg-' + qi + '"></span></div>' +
+    '</div></div>';
+  }).join("");
 }
 $("qTabs").innerHTML = RANK_DEFS.map((r, i) => '<button type="button" data-qtab="' + i + '"' + (i ? ' class="sub"' : '') + '>' + r.name + '</button>').join(" ");
 document.addEventListener("click", ev => {
   const t = ev.target.closest ? ev.target.closest("[data-qtab]") : null;
   if (t) loadQuestions(parseInt(t.dataset.qtab, 10));
 });
+document.addEventListener("click", ev => {
+  const b = ev.target.closest ? ev.target.closest("[data-edit]") : null;
+  if (!b) return;
+  const box = $("edit-" + b.dataset.edit);
+  if (box) box.style.display = box.style.display === "none" ? "" : "none";
+});
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest ? ev.target.closest("[data-save]") : null;
+  if (!b) return;
+  const qi = parseInt(b.dataset.save, 10);
+  const orig = CUR_BANK[qi];
+  const choices = $("ech-" + qi).value.split("\n").map(s => s.trim()).filter(s => s);
+  const msg = $("emsg-" + qi);
+  if (choices.length < 2) { msg.textContent = "選択肢は2つ以上入れてください。"; return; }
+  const ans = parseInt($("ea-" + qi).value, 10);
+  if (isNaN(ans) || ans >= choices.length) { msg.textContent = "正解の選択肢が選択肢の数と合っていません。"; return; }
+  const question = Object.assign({}, orig, {
+    q: $("eq-" + qi).value, cond: $("ec-" + qi).value,
+    choices: choices, answer: ans, explain: $("ee-" + qi).value
+  });
+  msg.textContent = "保存中…";
+  const r = await fetch("/api/admin", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({key: KEY, action: "bank_save", question: question})}).then(x => x.json()).catch(() => null);
+  if (r && r.ok) { msg.textContent = "保存しました。ユーザー画面にも反映されます。"; await loadOverrides(); loadQuestions(CUR_RANK); }
+  else msg.textContent = "保存に失敗しました。";
+});
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest ? ev.target.closest("[data-reset]") : null;
+  if (!b) return;
+  const qi = parseInt(b.dataset.reset, 10);
+  const orig = CUR_BANK[qi];
+  if (!confirm(orig.id + " の編集を破棄して、元の問題に戻しますか？")) return;
+  await fetch("/api/admin", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({key: KEY, action: "bank_reset", id: orig.id})});
+  await loadOverrides(); loadQuestions(CUR_RANK);
+});
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest ? ev.target.closest("[data-del-result]") : null;
+  if (!b) return;
+  if (!confirm("この受験結果を削除しますか？（テストデータの整理用です）")) return;
+  await fetch("/api/admin", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({key: KEY, action: "delete_result", resultKey: b.dataset.delResult})});
+  loadAll();
+});
 $("btnLogin").addEventListener("click", async () => {
   KEY = $("keyInput").value.trim();
   try {
     await loadAll();
+    await loadOverrides();
     $("loginBox").style.display = "none";
     $("main").style.display = "block";
     loadQuestions(0);

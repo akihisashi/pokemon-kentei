@@ -203,11 +203,18 @@ let EXAM = [];
 let correctCount = 0;
 let answerLog = [];
 const BANK_CACHE = {};
+let OVERRIDES_P = null;
+function loadOverrides(){
+  if (!OVERRIDES_P) OVERRIDES_P = fetch("/api/bank").then(r => r.ok ? r.json() : null).then(j => (j && j.overrides) || {}).catch(() => ({}));
+  return OVERRIDES_P;
+}
 async function loadBank(r){
   if (BANK_CACHE[r]) return BANK_CACHE[r];
   const res = await fetch("/questions/" + RANK_FILES[r] + ".json");
   if (!res.ok) throw new Error("bank load failed");
-  const bank = await res.json();
+  let bank = await res.json();
+  const ov = await loadOverrides();
+  bank = bank.map(q => ov[q.id] ? Object.assign({}, q, ov[q.id]) : q);
   BANK_CACHE[r] = bank;
   return bank;
 }

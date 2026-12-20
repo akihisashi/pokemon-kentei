@@ -14,11 +14,22 @@ export async function onRequestGet(context) {
       const list = await context.env.KENTEI_KV.list({ prefix: "result:", limit: 500 });
       for (const k of list.keys) {
         const v = await context.env.KENTEI_KV.get(k.name);
-        if (v) { try { results.push(JSON.parse(v)); } catch (e) {} }
+        if (v) { try { const e = JSON.parse(v); e._key = k.name; results.push(e); } catch (e) {} }
       }
       results.sort((a, b) => (b.at || "").localeCompare(a.at || ""));
     }
     return json({ results: results });
+  }
+  if (url.searchParams.get("type") === "bank") {
+    const overrides = {};
+    if (context.env.KENTEI_KV) {
+      const list = await context.env.KENTEI_KV.list({ prefix: "bank:", limit: 500 });
+      for (const k of list.keys) {
+        const v = await context.env.KENTEI_KV.get(k.name);
+        if (v) { try { const e = JSON.parse(v); if (e && e.id) overrides[e.id] = e; } catch (e) {} }
+      }
+    }
+    return json({ overrides: overrides });
   }
   const posts = [];
   if (context.env.KENTEI_KV) {
@@ -55,6 +66,41 @@ export async function onRequestPost(context) {
       };
       await context.env.KENTEI_KV.put("feedback:" + id, JSON.stringify(entry));
       return json({ ok: true, id: id });
+    }
+
+    if (data.action === "delete_result") {
+      const rk = String(data.resultKey || "");
+      if (!rk.startsWith("result:")) return json({ ok: false }, 400);
+      await context.env.KENTEI_KV.delete(rk);
+      return json({ ok: true });
+    }
+
+    if (data.action === "bank_save") {
+      const q = data.question;
+      if (!q || typeof q.id !== "string" || !q.id) return json({ ok: false, error: "bad question" }, 400);
+      if (typeof q.q !== "string" || !q.q.trim()) return json({ ok: false, error: "q required" }, 400);
+      if (!Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > 6 || q.choices.some(c => typeof c !== "string" || !c.trim())) return json({ ok: false, error: "bad choices" }, 400);
+      if (typeof q.answer !== "number" || q.answer < 0 || q.answer >= q.choices.length) return json({ ok: false, error: "bad answer" }, 400);
+      const entry = {
+        id: q.id,
+        rank: String(q.rank || ""),
+        field: String(q.field || ""),
+        q: q.q,
+        cond: String(q.cond || ""),
+        choices: q.choices,
+        answer: q.answer,
+        explain: String(q.explain || ""),
+        editedAt: new Date().toISOString()
+      };
+      await context.env.KENTEI_KV.put("bank:" + q.id, JSON.stringify(entry));
+      return json({ ok: true });
+    }
+
+    if (data.action === "bank_reset") {
+      const bid = String(data.id || "");
+      if (!bid) return json({ ok: false }, 400);
+      await context.env.KENTEI_KV.delete("bank:" + bid);
+      return json({ ok: true });
     }
 
     if (!data.id) return json({ ok: false }, 400);
